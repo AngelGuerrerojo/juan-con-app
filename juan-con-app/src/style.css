@@ -1,0 +1,136 @@
+/* Estilos Globales */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background-color: #000;
+  color: #fff;
+  min-height: 100vh;
+}
+
+/* El fondo cambiará dependiendo de la vista, pero este es el base (Menú) */
+body.menu-bg {
+  background-image: url('https://preview.redd.it/179for5z8rtf1.png?width=320&crop=smart&auto=webp&s=17c2cd086b95521527d08e654b8d7b24709a2dc6');
+  background-size: auto;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* El widget de quejas flotante */
+.quejas-widget {
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,0.6);
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #fff;
+  font-family: 'Segoe UI', sans-serif;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  cursor: pointer;
+  z-index: 2000;
+  transition: all 0.3s ease;
+}
+.quejas-widget img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+.quejas-widget:hover {
+  background: rgba(236, 64, 122, 0.8);
+  transform: scale(1.05);
+}
+
+/* Botón global para regresar */
+.back-btn {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1300;
+  background: linear-gradient(135deg,#ec407a,#9c27b0);
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  font-weight: 700;
+}
+
+/* --- ESTILOS DE LA HOJA DE PERSONAJE --- */
+body.personaje-bg {
+  background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=80');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.cain-hoja {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(105, 83, 103, 0.75));
+  border: 2px solid #9c27b0;
+  border-radius: 14px;
+  padding: 26px;
+  box-shadow: 0 10px 40px rgba(156,39,176,0.6);
+  backdrop-filter: blur(5px);
+}
+
+.cain-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 2.6rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #fff;
+  text-align: center;
+  padding: 12px;
+  margin-bottom: 20px;
+  background: rgb(135, 27, 172);
+  border-radius: 8px;
+  border: 1px dashed #ec407a;
+  text-shadow: 2px 2px 0 #beb3b3;
+}
+
+.cain-card {
+  background: rgba(167, 165, 165, 0.719);
+  border: 1px solid #ec407a;
+  border-radius: 10px;
+}
+
+.cain-header {
+  font-family: 'Anton', sans-serif;
+  color: #f8bbd0;
+  background: linear-gradient(90deg, #9c27b0, rgba(156,39,176,0.9));
+  border-bottom: 2px solid #ec407a;
+  padding: 10px 16px;
+  text-transform: uppercase;
+}
+
+.cain-input {
+  background: rgba(126, 125, 125, 0.95);
+  color: #fff;
+  border: 2px solid #9c27b0;
+}
+.cain-input:focus {
+  background: rgba(112, 92, 112, 0.98);
+  border-color: #ec407a;
+  box-shadow: 0 0 10px #ec407a;
+  color: #fff;
+}
+
+.btn-cain-primary {
+  background: linear-gradient(135deg, #9c27b0, #ec407a);
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 1.5px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1.2rem;
+}
+.btn-cain-primary:hover {
+  transform: scale(1.04);
+  color: #fff;
+}
