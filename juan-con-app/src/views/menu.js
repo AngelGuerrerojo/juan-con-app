@@ -1,4 +1,3 @@
-// src/views/menu.js
 import { navegar } from '../main.js';
 import { setPersonajeActivo, limpiarPersonajeActivo } from '../store.js';
 
@@ -14,7 +13,6 @@ export function renderMenu() {
     </header>
 
     <div class="row justify-content-center gap-4 px-3">
-      
       <!-- Tarjeta Personaje -->
       <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-personaje" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
         <div style="height: 160px; background: rgba(0,0,0,0.2);">
@@ -50,16 +48,44 @@ export function renderMenu() {
           <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Categorías</button>
         </div>
       </div>
+    </div>
 
+    <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-tienda" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
+        <div style="height: 160px; background: rgba(0,0,0,0.2);">
+          <img src="https://images.unsplash.com/photo-1621252171066-51f1589133fc?ixlib=rb-4.0.3&auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="Tienda">
+        </div>
+        <div class="card-body p-4">
+          <h5 class="card-title fw-bold" style="color: #ffd1f0; font-size: 1.2rem;">Red de Suministros</h5>
+          <p class="card-text text-light" style="font-size: 0.95rem; opacity: 0.8;">Gasta SCRIP o KP para adquirir equipo.</p>
+          <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Tienda</button>
+        </div>
+      </div>
+
+    <!-- SECCIÓN DE BASE DE DATOS (PERSONAJES GUARDADOS) -->
+    <div class="mt-5 p-4 mx-auto" style="max-width: 800px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+      <h3 class="mb-3" style="color: #ffd1f0; font-family: 'Anton', sans-serif;">Personajes Guardados</h3>
+      <button id="btn-nuevo-personaje" class="btn btn-outline-light mb-3">Crear Nuevo Personaje</button>
+      <div id="lista-personajes" class="list-group">
+        <p class="text-white-50">Cargando base de datos...</p>
+      </div>
     </div>
   `;
 
   // --- LÓGICA DEL MENÚ ---
-  container.querySelector('#btn-personaje').addEventListener('click', () => navegar('personaje'));
+  container.querySelector('#btn-personaje').addEventListener('click', () => {
+    limpiarPersonajeActivo();
+    navegar('personaje');
+  });
+  
+  container.querySelector('#btn-nuevo-personaje').addEventListener('click', () => {
+    limpiarPersonajeActivo();
+    navegar('personaje');
+  });
+
   container.querySelector('#btn-kits').addEventListener('click', () => navegar('kits'));
   container.querySelector('#btn-categorias').addEventListener('click', () => navegar('categorias'));
-
-  // Efecto visual al pasar el ratón
+  container.querySelector('#btn-tienda').addEventListener('click', () => navegar('tienda'));
+  // Efecto visual al pasar el ratón por las tarjetas
   const cards = container.querySelectorAll('.cain-menu-card');
   cards.forEach(card => {
     card.addEventListener('mouseenter', () => {
@@ -71,6 +97,41 @@ export function renderMenu() {
       card.style.boxShadow = 'none';
     });
   });
+
+  // --- CARGA DE PERSONAJES DESDE SQLITE ---
+  if (window.pywebview) {
+    window.pywebview.api.obtener_personajes().then(respuesta => {
+      const listaDiv = container.querySelector('#lista-personajes');
+      listaDiv.innerHTML = ''; 
+
+      if (respuesta.status === 'success' && respuesta.data.length > 0) {
+        respuesta.data.forEach(pj => {
+          const btn = document.createElement('button');
+          btn.className = 'list-group-item list-group-item-action text-white mb-2 rounded';
+          btn.style.background = 'rgba(156, 39, 176, 0.2)';
+          btn.style.borderColor = '#ec407a';
+          btn.innerHTML = `<h5 class="mb-1 fw-bold">${pj.nombre || 'Sin nombre'}</h5><small>${pj.faccion || 'Sin facción'}</small>`;
+          
+          btn.addEventListener('click', () => {
+            window.pywebview.api.cargar_personaje(pj.id).then(resCompleta => {
+              if(resCompleta.status === 'success') {
+                setPersonajeActivo(pj.id, resCompleta.data);
+                navegar('personaje');
+              } else {
+                alert("Error al cargar los datos del personaje.");
+              }
+            });
+          });
+          listaDiv.appendChild(btn);
+        });
+      } else {
+        listaDiv.innerHTML = '<p class="text-white-50">No hay personajes guardados aún.</p>';
+      }
+    });
+  } else {
+    // Mensaje por si lo abres en el navegador web estándar
+    container.querySelector('#lista-personajes').innerHTML = '<p class="text-white-50">Base de datos offline. Ejecuta la app nativa (main.py) para ver tus personajes.</p>';
+  }
 
   return container;
 }

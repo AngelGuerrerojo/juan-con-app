@@ -22,7 +22,6 @@ class CainApi:
         conexion.commit()
         conexion.close()
 
-    # 1. Función para listar todos los personajes en el menú
     def obtener_personajes(self):
         try:
             conexion = sqlite3.connect(self.db_path)
@@ -36,7 +35,6 @@ class CainApi:
         except Exception as e:
             return {"status": "error", "mensaje": str(e)}
 
-    # 2. Función para cargar TODA la hoja de un personaje específico
     def cargar_personaje(self, id_personaje):
         try:
             conexion = sqlite3.connect(self.db_path)
@@ -46,26 +44,23 @@ class CainApi:
             conexion.close()
             
             if fila:
-                # Retornamos el JSON parseado a un diccionario de Python
                 return {"status": "success", "data": json.loads(fila[0])}
             return {"status": "error", "mensaje": "Personaje no encontrado"}
         except Exception as e:
             return {"status": "error", "mensaje": str(e)}
 
-    # 3. Guardar o Actualizar
     def guardar_personaje(self, datos):
         try:
             conexion = sqlite3.connect(self.db_path)
             cursor = conexion.cursor()
             
-            # Verificamos si el frontend nos envió un ID (modo edición)
             id_personaje = datos.get('id', None)
             nombre = datos['basic']['nombre']
             faccion = datos['basic']['faccion']
             datos_completos = json.dumps(datos)
 
             if id_personaje:
-                # UPDATE: Actualizamos el registro existente
+                # Actualizamos
                 cursor.execute('''
                     UPDATE personajes 
                     SET nombre = ?, faccion = ?, datos_json = ?
@@ -73,20 +68,37 @@ class CainApi:
                 ''', (nombre, faccion, datos_completos, id_personaje))
                 mensaje = f"Personaje '{nombre}' actualizado correctamente."
             else:
-                # INSERT: Creamos un registro nuevo
+                # Creamos nuevo
                 cursor.execute('''
                     INSERT INTO personajes (nombre, faccion, datos_json)
                     VALUES (?, ?, ?)
                 ''', (nombre, faccion, datos_completos))
-                id_personaje = cursor.lastrowid # Obtenemos el ID recién creado
+                id_personaje = cursor.lastrowid 
                 mensaje = f"Personaje '{nombre}' creado en SQLite."
             
             conexion.commit()
             conexion.close()
             
-            # Devolvemos el ID para que el frontend sepa a quién está editando ahora
             return {"status": "success", "mensaje": mensaje, "id": id_personaje}
         except Exception as e:
             return {"status": "error", "mensaje": str(e)}
 
-# ... (El código del if __name__ == '__main__': queda igual)
+
+# ESTA ES LA PARTE QUE FALTABA PARA ABRIR LA VENTANA
+if __name__ == '__main__':
+    api = CainApi()
+    
+    # Apuntamos a la carpeta dist que acabas de compilar con npm run build
+    html_path = os.path.join(os.getcwd(), 'dist', 'index.html')
+    
+    webview.create_window(
+        'JUAN-CON (CAIN Management System)', 
+        url=html_path, 
+        js_api=api,
+        width=1280, 
+        height=800,
+        min_size=(900, 600)
+    )
+    
+    # Inicia la interfaz nativa
+    webview.start(debug=True)
