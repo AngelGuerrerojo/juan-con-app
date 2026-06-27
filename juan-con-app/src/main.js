@@ -2,7 +2,7 @@ import './style.css'
 import { renderMenu } from './views/menu.js';
 import { renderPersonaje } from './views/personaje.js';
 import { renderKits } from './views/kits.js';
-// import { renderCategorias } from './views/categorias.js';
+import { renderCategorias } from './views/categorias.js';
 
 const app = document.getElementById('app');
 
@@ -27,9 +27,8 @@ export function navegar(vista) {
       break;
 
     case 'categorias':
-      // document.body.classList.add('categorias-bg');
-      // app.appendChild(renderCategorias());
-      alert('Vista de Categorías en construcción');
+      document.body.classList.add('categorias-bg');
+      app.appendChild(renderCategorias());
       break;
       
     default:

@@ -456,9 +456,21 @@ export function renderPersonaje() {
       }
     };
 
-    // Imprimir en consola el objeto JSON exacto que se enviará a Python
-    console.log("JSON estructurado listo para SQLite / pywebview:", JSON.stringify(datosPersonaje, null, 2));
-    alert('Hoja procesada. Abre la consola de desarrollo (F12) para ver el JSON generado.');
+    // Verificar si estamos ejecutando dentro del contenedor de Python (PyWebView)
+    if (window.pywebview) {
+      // Llamamos a la función de Python pasándole el objeto JS
+      window.pywebview.api.guardar_personaje(datosPersonaje).then(respuesta => {
+        if (respuesta.status === 'success') {
+          alert(respuesta.mensaje);
+        } else {
+          alert('Error al guardar: ' + respuesta.mensaje);
+        }
+      });
+    } else {
+      // Por si estás probando la app en el navegador normal con npm run dev
+      console.log("JSON listo (Modo Web):", JSON.stringify(datosPersonaje, null, 2));
+      alert('Modo web: Revisa la consola para ver los datos.');
+    }
   });
 
   return container;

@@ -148,3 +148,11 @@ body.kits-bg {
   transform: translateY(-4px) !important;
   box-shadow: 0 5px 15px rgba(120, 120, 120, 0.4);
 }
+/* --- ESTILOS DE CATEGORÍAS --- */
+body.categorias-bg {
+  background-color: #0a0a0a;
+  background-image: url('https://preview.redd.it/to3ps5guhrtf1.png?width=320&crop=smart&auto=webp&s=eea9f297ec41b2bc8a70a5aeb1627d5717867b94');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}

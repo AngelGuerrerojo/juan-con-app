@@ -1,5 +1,6 @@
 // src/views/menu.js
 import { navegar } from '../main.js';
+import { setPersonajeActivo, limpiarPersonajeActivo } from '../store.js';
 
 export function renderMenu() {
   const container = document.createElement('div');
