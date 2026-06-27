@@ -1,29 +1,35 @@
-// src/main.js
 import './style.css'
+import { renderMenu } from './views/menu.js';
 import { renderPersonaje } from './views/personaje.js';
+import { renderKits } from './views/kits.js';
+// import { renderCategorias } from './views/categorias.js';
 
 const app = document.getElementById('app');
 
 export function navegar(vista) {
   app.innerHTML = ''; 
-  document.body.className = ''; // Limpia las clases del body
+  document.body.className = ''; 
 
   switch(vista) {
     case 'menu':
       document.body.classList.add('menu-bg');
-      app.innerHTML = `
-        <div class="container text-center mt-5 pt-5">
-          <h1 class="display-3" style="font-family: 'Rock Salt', cursive; color: #c41e3a;">JUAN-CON</h1>
-          <p class="lead">Elige para dónde quieres ir</p>
-          <button id="btnPersonaje" class="btn btn-danger btn-lg mt-4">Abrir Personaje</button>
-        </div>
-      `;
-      document.getElementById('btnPersonaje').addEventListener('click', () => navegar('personaje'));
+      app.appendChild(renderMenu());
       break;
       
     case 'personaje':
       document.body.classList.add('personaje-bg');
       app.appendChild(renderPersonaje());
+      break;
+
+    case 'kits':
+      document.body.classList.add('kits-bg');
+      app.appendChild(renderKits());
+      break;
+
+    case 'categorias':
+      // document.body.classList.add('categorias-bg');
+      // app.appendChild(renderCategorias());
+      alert('Vista de Categorías en construcción');
       break;
       
     default:

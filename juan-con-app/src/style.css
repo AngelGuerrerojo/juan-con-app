@@ -134,3 +134,17 @@ body.personaje-bg {
   transform: scale(1.04);
   color: #fff;
 }
+/* --- ESTILOS DE KITS DE EXPANSIÓN --- */
+body.kits-bg {
+  background-image: url('https://preview.redd.it/x6pepvhajqtf1.jpeg?width=640&crop=smart&auto=webp&s=9bc6d29b2197a7651a9e6959bef8cfbe57b7a04e');
+  background-size: contain;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.kits-item:hover {
+  background: rgba(90, 90, 90, 0.7) !important;
+  border-color: #9a9a9a !important;
+  transform: translateY(-4px) !important;
+  box-shadow: 0 5px 15px rgba(120, 120, 120, 0.4);
+}
