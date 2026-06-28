@@ -5,10 +5,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-  background-color: #000;
-  color: #fff;
-  min-height: 100vh;
+  background-color: #000; /* Respaldo en caso de que la imagen tarde en cargar */
+  background-image: url('./assets/fondo_menu.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 /* El fondo cambiará dependiendo de la vista, pero este es el base (Menú) */

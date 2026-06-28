@@ -2,6 +2,7 @@ import webview
 import sqlite3
 import os
 import json
+import sys
 
 class CainApi:
     def __init__(self):
@@ -88,8 +89,14 @@ class CainApi:
 if __name__ == '__main__':
     api = CainApi()
     
-    # Apuntamos a la carpeta dist que acabas de compilar con npm run build
-    html_path = os.path.join(os.getcwd(), 'dist', 'index.html')
+    # --- TRUCO PARA EL .EXE ---
+    if hasattr(sys, '_MEIPASS'):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.getcwd()
+        
+    html_path = os.path.join(base_path, 'dist', 'index.html')
+    icon_path = os.path.join(base_path, 'src', 'assets', 'Juan-Con_icon.ico')
     
     webview.create_window(
         'JUAN-CON (CAIN Management System)', 
@@ -98,7 +105,8 @@ if __name__ == '__main__':
         width=1280, 
         height=800,
         min_size=(900, 600)
+        # Quitamos el icon de aquí
     )
     
-    # Inicia la interfaz nativa
-    webview.start(debug=True)
+    # Inicia la interfaz nativa y le pasamos el ícono aquí
+    webview.start(debug=True, icon=icon_path)

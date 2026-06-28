@@ -3,6 +3,7 @@ import { navegar } from '../main.js';
 import { expansionKits } from '../utils/cainData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import { mostrarAlerta } from '../utils/alerts.js';
+import imgExpansion from '../assets/expansion.jpeg';
 
 export function renderExpansion() {
   const container = document.createElement('div');
@@ -17,6 +18,20 @@ export function renderExpansion() {
   // CSS de la vista
   const style = document.createElement('style');
   style.innerHTML = `
+  
+    .expansion-view { 
+      background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)), url('${imgExpansion}');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #fff;
+    }
+    .expansion-card {
+      background: rgba(20, 20, 25, 0.8);
+      border: 1px solid #333;
+      border-left: 5px solid #fff;
+
     .expansion-card {
       background: rgba(20, 20, 25, 0.8);
       border: 1px solid #333;
