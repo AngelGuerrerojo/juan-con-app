@@ -7,59 +7,91 @@ export function renderMenu() {
   container.style.maxWidth = '1200px';
 
   container.innerHTML = `
-    <header style="margin-bottom: 40px;">
-      <h1 class="display-4 fw-bold" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Menú JUAN-CON</h1>
-      <p class="subtitle" style="font-size: 1.3rem; opacity: 0.9;">Elige para dónde quieres ir</p>
-    </header>
+    <div class="container text-center mt-5 pt-4">
+      <h1 class="mb-4 text-white fw-bold" style="font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem;">Menú JUAN-CON</h1>
+      <p class="text-light mb-5">¿Qué quieres ver?</p>
 
-    <div class="row justify-content-center gap-4 px-3">
-      <!-- Tarjeta Personaje -->
-      <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-personaje" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
-        <div style="height: 160px; background: rgba(0,0,0,0.2);">
-          <img src="https://preview.redd.it/tgcf4hvohrtf1.png?width=640&crop=smart&auto=webp&s=d82e27d2fe6f65a7dae4cc95b50338f5d9486a1a" class="w-100 h-100" style="object-fit: cover;" alt="Personaje">
+      <!-- CONTENEDOR FLEX (Esto centra todo automáticamente) -->
+      <div class="d-flex flex-wrap justify-content-center" style="gap: 25px; max-width: 1000px; margin: 0 auto;">
+        
+        <!-- Personaje -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-personaje" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <img src="https://i.pinimg.com/564x/4b/3c/6e/4b3c6ea6d934278e63a863ed0377c08d.jpg" class="w-100 h-100" style="object-fit: cover; object-position: top;" alt="Personaje">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #ec407a; font-size: 1.1rem;">Personaje</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Editar hoja de personaje, habilidades y equipo.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#880e4f,#ec407a); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Personaje</button>
+          </div>
         </div>
-        <div class="card-body p-4">
-          <h5 class="card-title fw-bold" style="color: #ffd1f0; font-size: 1.2rem;">Personaje</h5>
-          <p class="card-text text-light" style="font-size: 0.95rem; opacity: 0.8;">Editar hoja de personaje, habilidades y equipo.</p>
-          <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Personaje</button>
-        </div>
-      </div>
 
-      <!-- Tarjeta Kits -->
-      <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-kits" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
-        <div style="height: 160px; background: rgba(0,0,0,0.2);">
-          <img src="https://preview.redd.it/x6pepvhajqtf1.jpeg?width=640&crop=smart&auto=webp&s=9bc6d29b2197a7651a9e6959bef8cfbe57b7a04e" class="w-100 h-100" style="object-fit: cover;" alt="Kits">
+        <!-- Kit Expansión -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-expansion" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <img src="https://i.pinimg.com/564x/6c/a0/0b/6ca00b659c25251ed31281fc7e8a97c2.jpg" class="w-100 h-100" style="object-fit: cover; object-position: top;" alt="Expansión">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #ec407a; font-size: 1.1rem;">Kit Expansión</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Ver kits, posesiones y suministros.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#880e4f,#ec407a); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Expansión</button>
+          </div>
         </div>
-        <div class="card-body p-4">
-          <h5 class="card-title fw-bold" style="color: #ffd1f0; font-size: 1.2rem;">Kits de Expansión</h5>
-          <p class="card-text text-light" style="font-size: 0.95rem; opacity: 0.8;">Ver kits, posesiones y tablas.</p>
-          <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Kits</button>
-        </div>
-      </div>
 
-      <!-- Tarjeta Categorías -->
-      <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-categorias" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
-        <div style="height: 160px; background: rgba(0,0,0,0.2);">
-          <img src="https://preview.redd.it/to3ps5guhrtf1.png?width=320&crop=smart&auto=webp&s=eea9f297ec41b2bc8a70a5aeb1627d5717867b94" class="w-100 h-100" style="object-fit: cover;" alt="Categorías">
+        <!-- Categorías -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-categorias" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <img src="https://i.pinimg.com/564x/d1/1d/15/d11d152a559ed5a452fc700ab25112fa.jpg" class="w-100 h-100" style="object-fit: cover; object-position: center;" alt="Categorías">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #ec407a; font-size: 1.1rem;">Categorías</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Información sobre categorías del sistema.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#880e4f,#ec407a); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Categorías</button>
+          </div>
         </div>
-        <div class="card-body p-4">
-          <h5 class="card-title fw-bold" style="color: #ffd1f0; font-size: 1.2rem;">Categorías</h5>
-          <p class="card-text text-light" style="font-size: 0.95rem; opacity: 0.8;">Información sobre categorías del sistema.</p>
-          <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Categorías</button>
+
+        <!-- Red de Suministros -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-tienda" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <!-- Imagen corregida -->
+            <img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=600&auto=format&fit=crop" class="w-100 h-100" style="object-fit: cover;" alt="Tienda">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #ec407a; font-size: 1.1rem;">Red de Suministros</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Gasta SCRIP o KP para adquirir equipo.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#880e4f,#ec407a); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Tienda</button>
+          </div>
         </div>
+
+        <!-- Bound Weapons -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-bound" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <!-- Imagen corregida -->
+            <img src="https://images.unsplash.com/photo-1583344604921-26ecbc4d2f09?q=80&w=600&auto=format&fit=crop" class="w-100 h-100" style="object-fit: cover;" alt="Bound Weapons">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #bc82ff; font-size: 1.1rem;">Bound Weapons</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Enhancement Board: Grace-Binding.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#5c27b0,#bc82ff); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Arsenal</button>
+          </div>
+        </div>
+
+          <!-- Cursed Items -->
+        <div class="card p-0 text-white cain-menu-card" id="btn-cursed" style="width: 250px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; border-radius: 12px; overflow: hidden;">
+          <div style="height: 140px; background: rgba(0,0,0,0.2);">
+            <img src="https://images.unsplash.com/photo-1603991276066-8799a41031b2?q=80&w=600&auto=format&fit=crop" class="w-100 h-100" style="object-fit: cover; object-position: center;" alt="Cursed Items">
+          </div>
+          <div class="card-body p-3">
+            <h5 class="card-title fw-bold" style="color: #ff4444; font-size: 1.1rem;">Cursed Items</h5>
+            <p class="card-text text-light" style="font-size: 0.85rem; opacity: 0.8;">Arsenal de ítems malditos de los pecados ejecutados.</p>
+            <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#aa0000,#ff4444); color: white; border-radius: 20px; font-size: 0.9rem;">Abrir Cursed Items</button>
+          </div>
+        </div>
+
       </div>
     </div>
+  
 
-    <div class="col-md-3 card p-0 text-white cain-menu-card" id="btn-tienda" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-radius: 12px; overflow: hidden;">
-        <div style="height: 160px; background: rgba(0,0,0,0.2);">
-          <img src="https://images.unsplash.com/photo-1621252171066-51f1589133fc?ixlib=rb-4.0.3&auto=format&fit=crop&w=640&q=80" class="w-100 h-100" style="object-fit: cover;" alt="Tienda">
-        </div>
-        <div class="card-body p-4">
-          <h5 class="card-title fw-bold" style="color: #ffd1f0; font-size: 1.2rem;">Red de Suministros</h5>
-          <p class="card-text text-light" style="font-size: 0.95rem; opacity: 0.8;">Gasta SCRIP o KP para adquirir equipo.</p>
-          <button class="btn w-100 mt-2 fw-bold" style="background: linear-gradient(90deg,#9c27b0,#ec407a); color: white; border-radius: 20px;">Abrir Tienda</button>
-        </div>
-      </div>
 
     <!-- SECCIÓN DE BASE DE DATOS (PERSONAJES GUARDADOS) -->
     <div class="mt-5 p-4 mx-auto" style="max-width: 800px; background: rgba(0,0,0,0.4); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
@@ -81,10 +113,12 @@ export function renderMenu() {
     limpiarPersonajeActivo();
     navegar('personaje');
   });
-
-  container.querySelector('#btn-kits').addEventListener('click', () => navegar('kits'));
+  container.querySelector('#btn-cursed').addEventListener('click', () => navegar('cursedItems'));
+  container.querySelector('#btn-expansion').addEventListener('click', () => navegar('expansion'));
   container.querySelector('#btn-categorias').addEventListener('click', () => navegar('categorias'));
   container.querySelector('#btn-tienda').addEventListener('click', () => navegar('tienda'));
+  container.querySelector('#btn-bound').addEventListener('click', () => navegar('boundWeapons'));
+
   // Efecto visual al pasar el ratón por las tarjetas
   const cards = container.querySelectorAll('.cain-menu-card');
   cards.forEach(card => {

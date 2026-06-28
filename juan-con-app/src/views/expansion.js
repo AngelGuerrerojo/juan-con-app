@@ -1,0 +1,222 @@
+// src/views/expansion.js
+import { navegar } from '../main.js';
+import { expansionKits } from '../utils/cainData.js';
+import { state, setPersonajeActivo } from '../store.js';
+import { mostrarAlerta } from '../utils/alerts.js';
+
+export function renderExpansion() {
+  const container = document.createElement('div');
+  container.className = 'expansion-view px-3 pb-5';
+
+  // Obtener datos del personaje activo (si existe)
+  const pjActivo = state.personajeData;
+  const nombrePersonaje = pjActivo?.basic?.nombre || "NINGUNO [ MODO LECTURA ]";
+  const scripActual = pjActivo?.equipo?.scrip !== undefined ? parseInt(pjActivo.equipo.scrip) : 0;
+  const kpActual = pjActivo?.equipo?.kitPoints !== undefined ? parseInt(pjActivo.equipo.kitPoints) : 0;
+
+  // CSS de la vista
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .expansion-card {
+      background: rgba(20, 20, 25, 0.8);
+      border: 1px solid #333;
+      border-left: 5px solid #fff;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .expansion-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 4px 4px 0px rgba(255, 255, 255, 0.1);
+      border-left-color: #ec407a;
+    }
+    .expansion-card.red-market {
+      border-left-color: #ff1744;
+      background: rgba(35, 15, 15, 0.8);
+    }
+    .expansion-card.red-market:hover {
+      box-shadow: 4px 4px 0px rgba(255, 23, 68, 0.2);
+    }
+    .cost-badge {
+      background: #fff;
+      color: #000;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.3rem;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .red-market .cost-badge {
+      background: #ff1744;
+      color: #fff;
+    }
+    .watermark {
+      position: absolute;
+      right: -10px;
+      bottom: -15px;
+      font-family: 'Anton', sans-serif;
+      font-size: 4rem;
+      color: rgba(255,255,255,0.03);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .btn-comprar:hover {
+      background: #fff !important;
+      color: #000 !important;
+    }
+    .red-market .btn-comprar:hover {
+      background: #ff1744 !important;
+      color: #fff !important;
+    }
+  `;
+  container.appendChild(style);
+
+  let html = `
+    <div class="container mt-4" style="max-width: 1100px;">
+      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">[ REGRESAR AL MENÚ ]</button>
+      
+      <!-- HEADER ESTILO MANUAL -->
+      <div class="d-flex justify-content-between align-items-end mb-3" style="border-bottom: 4px solid #fff; padding-bottom: 10px;">
+        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9;">KIT<br>EXPANSION</h1>
+        <div style="font-family: 'Space Mono', monospace; font-size: 0.8rem; text-align: right; max-width: 350px; color: #aaa;">
+          The following section contains items all exorcists are licensed to purchase with CAIN scrips. Purchased items are permanently available.
+        </div>
+      </div>
+
+      <!-- HUD DEL PERSONAJE ACTIVO -->
+      <div class="character-hud d-flex justify-content-between align-items-center mb-4 p-3" style="background: rgba(0,0,0,0.6); border: 1px solid #555; border-left: 4px solid #ec407a;">
+        <div>
+          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">AGENTE ACTIVO:</span>
+          <strong style="font-family: 'Anton'; font-size: 1.3rem; color: #fff; margin-left: 10px; letter-spacing: 1px;">${nombrePersonaje}</strong>
+        </div>
+        <div class="d-flex gap-4">
+          <div>
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">SCRIP DISPONIBLE:</span> 
+            <strong id="display-scrip" style="color: #00e676; font-size: 1.4rem; margin-left: 5px;">${scripActual}</strong>
+          </div>
+          <div>
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">KIT POINTS:</span> 
+            <strong style="color: #4fc3f7; font-size: 1.4rem; margin-left: 5px;">${kpActual}</strong>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row g-4 position-relative z-1">
+  `;
+
+  // Renderizado dinámico de los Kits
+  for (const key in expansionKits) {
+    const kit = expansionKits[key];
+    const isRedMarket = key.startsWith("NA_");
+    const cardClass = isRedMarket ? "expansion-card red-market" : "expansion-card";
+    const titleColor = isRedMarket ? "#ff1744" : "#fff";
+    const watermarkText = isRedMarket ? "LEBA" : "CASTLE";
+    
+    const tagsHtml = kit.tags && kit.tags.length > 0 
+      ? `<div style="font-style: italic; color: #888; font-family: 'Space Mono', monospace; font-size: 0.75rem; margin-bottom: 8px;">${kit.tags.join(', ')}</div>` 
+      : '<div style="margin-bottom: 8px;"></div>';
+      
+    const codeHtml = kit.codigo !== "N/A" ? `<span style="color:#888;">${kit.codigo},</span> ` : "";
+    const isDisabled = !pjActivo ? "disabled" : ""; // Desactivar botón si no hay personaje cargado
+
+    html += `
+      <div class="col-md-6">
+        <div class="${cardClass} p-3 h-100">
+          <div class="watermark">${watermarkText}</div>
+          <div class="position-relative z-1 d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h4 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1px; color: ${titleColor}; margin:0;">
+                ${codeHtml}${kit.titulo}
+              </h4>
+              <div class="cost-badge shadow-sm" title="Costo en SCRIP">
+                ${kit.costo}
+              </div>
+            </div>
+            ${tagsHtml}
+            <p style="font-family: 'Space Mono', monospace; font-size: 0.85rem; color: #ccc; line-height: 1.5; margin-bottom: 15px; flex-grow: 1;">
+              ${kit.descripcion}
+            </p>
+            <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-id="${key}" ${isDisabled} style="background: transparent; color: ${titleColor}; border: 1px solid ${titleColor}; font-family: 'Space Mono', monospace;">
+              [ ADQUIRIR ITEM ]
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+      </div>
+    </div>
+  `;
+
+  container.innerHTML += html;
+
+  // --- EVENTOS ---
+
+  // Botón volver
+  container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
+
+  // Lógica de compra e inserción al inventario
+  const botonesComprar = container.querySelectorAll('.btn-comprar');
+  
+  botonesComprar.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (!state.personajeData) {
+        mostrarAlerta("ERROR", "Debes cargar un personaje en el menú principal primero.", "error");
+        return;
+      }
+
+      const itemId = e.target.getAttribute('data-id');
+      const item = expansionKits[itemId];
+      let currentScrip = parseInt(state.personajeData.equipo.scrip) || 0;
+
+      if (currentScrip < item.costo) {
+        mostrarAlerta("FONDOS INSUFICIENTES", `Necesitas ${item.costo} SCRIP para adquirir esto. Tienes ${currentScrip}.`, "error");
+        return;
+      }
+
+      // 1. Restar fondos
+      state.personajeData.equipo.scrip = currentScrip - item.costo;
+      
+      // 2. Agregar al inventario de texto (Añade salto de línea si ya hay texto)
+      let inventarioActual = state.personajeData.equipo.inventario || "";
+      const prefijo = item.codigo !== "N/A" ? `[${item.codigo}] ` : "";
+      const nuevoItem = `- ${prefijo}${item.titulo}`;
+      
+      state.personajeData.equipo.inventario = inventarioActual.trim() === "" 
+        ? nuevoItem 
+        : inventarioActual + "\n" + nuevoItem;
+
+      // 3. Guardar en Base de Datos vía Python
+      if (window.pywebview) {
+        window.pywebview.api.guardar_personaje(state.personajeData).then(respuesta => {
+          if (respuesta.status === 'success') {
+            // Actualizar memoria interna
+            setPersonajeActivo(state.personajeActivoId, state.personajeData);
+            
+            // Actualizar Interfaz (HUD)
+            container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
+            
+            mostrarAlerta("SUMINISTRO AUTORIZADO", `${item.titulo} ha sido añadido a tu inventario. Costo: -${item.costo} SCRIP.`);
+          } else {
+            mostrarAlerta("ERROR DE SINCRONIZACIÓN", "No se pudo guardar la compra en la base de datos.", "error");
+          }
+        });
+      } else {
+        // Fallback si estás probando en navegador normal
+        setPersonajeActivo(state.personajeActivoId, state.personajeData);
+        container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
+        mostrarAlerta("SUMINISTRO AUTORIZADO (MODO WEB)", `${item.titulo} añadido temporalmente.`);
+      }
+    });
+  });
+
+  return container;
+}

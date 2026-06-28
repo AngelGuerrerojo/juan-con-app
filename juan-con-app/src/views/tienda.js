@@ -1,20 +1,20 @@
 // src/views/tienda.js
 import { navegar } from '../main.js';
 import { state, setPersonajeActivo } from '../store.js';
-import { catalogoTienda } from '../utils/tiendaData.js';
+import { tiendaItems } from '../utils/tiendaData.js';
 import { mostrarAlerta } from '../utils/alerts.js';
 
 export function renderTienda() {
   const container = document.createElement('div');
-  container.className = 'tienda-view';
+  container.className = 'tienda-view px-3 pb-5';
 
   // 1. Verificación de Seguridad: ¿Hay un personaje cargado?
   if (!state.personajeActivoId || !state.personajeData) {
     container.innerHTML = `
       <div class="container text-center mt-5 pt-5">
-        <h2 class="text-danger" style="font-family: 'Anton', sans-serif;">ACCESO DENEGADO</h2>
-        <p class="text-white-50">Debes seleccionar o crear un personaje en el menú principal para poder comprar en la tienda.</p>
-        <button id="btn-volver" class="btn btn-outline-light mt-3">Volver al Menú</button>
+        <h2 class="text-danger" style="font-family: 'Anton', sans-serif; font-size: 4rem;">ACCESO DENEGADO</h2>
+        <p class="text-white-50" style="font-family: 'Space Mono', monospace;">Debes seleccionar o crear un expediente operativo en el menú principal para acceder a la red de suministros.</p>
+        <button id="btn-volver" class="btn btn-outline-light mt-3" style="font-family: 'Space Mono', monospace;">[ VOLVER AL MENÚ ]</button>
       </div>
     `;
     container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
@@ -23,109 +23,216 @@ export function renderTienda() {
 
   // Obtenemos los fondos actuales del personaje
   const d = state.personajeData;
-  let currentScrip = parseInt(d.equipo.scrip) || 0;
-  let currentKP = parseInt(d.equipo.kitPoints) || 0;
-  const nombrePersonaje = d.basic.nombre || "Desconocido";
+  let currentScrip = parseInt(d.equipo?.scrip) || 0;
+  let currentKP = parseInt(d.equipo?.kitPoints) || 0;
+  const nombrePersonaje = d.basic?.nombre || "DESCONOCIDO";
 
-  // 2. Estructura de la Tienda
-  container.innerHTML = `
-    <button id="btn-volver" class="back-btn" style="margin: 15px;">⬅ Regresar al menú</button>
-
-    <div class="container mt-5 p-4 mb-5" style="max-width: 1200px; background-color: rgba(20, 20, 20, 0.95); border-radius: 10px; border: 2px solid #9c27b0; box-shadow: 0 0 25px rgba(156, 39, 176, 0.4);">
-      
-      <header class="d-flex justify-content-between align-items-center mb-4 p-3" style="background: rgba(30, 30, 30, 0.9); border-radius: 8px; border: 1px solid #ec407a;">
-        <div>
-          <h2 style="color: #fff; font-family: 'Anton', sans-serif; margin:0;">RED DE SUMINISTROS CAIN</h2>
-          <small class="text-white-50">Operador activo: ${nombrePersonaje}</small>
-        </div>
-        <div class="text-end" style="font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: #f8bbd0;">
-          <div>SALDO SCRIP: <span id="display-scrip" class="text-success">${currentScrip}</span></div>
-          <div>KIT POINTS: <span id="display-kp" class="text-info">${currentKP}</span></div>
-        </div>
-      </header>
-
-      <div class="row g-3" id="catalogo-container">
-        </div>
-
-    </div>
-  `;
-
-  // Lógica de retorno
-  container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
-
-  // 3. Renderizar Catálogo y Lógica de Compra
-  const catalogoDiv = container.querySelector('#catalogo-container');
-
-  catalogoTienda.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'col-md-6 col-lg-4';
+  // CSS de la Tienda Multiestilo
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .tienda-section-header {
+      border-bottom: 2px solid; padding-bottom: 10px; margin-top: 50px; margin-bottom: 25px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .tienda-card {
+      background: rgba(20, 20, 25, 0.8); border: 1px solid #333; border-left: 5px solid #fff;
+      border-radius: 2px; transition: all 0.2s ease; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; height: 100%;
+    }
+    .tienda-card:hover { transform: translateY(-3px); box-shadow: 4px 4px 0px rgba(255, 255, 255, 0.1); }
+    .cost-badge {
+      color: #000; font-family: 'Anton', sans-serif; font-size: 1.3rem;
+      width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: #fff;
+    }
+    .watermark {
+      position: absolute; right: -10px; bottom: -15px; font-family: 'Anton', sans-serif;
+      font-size: 3.5rem; color: rgba(255,255,255,0.03); z-index: 0; pointer-events: none;
+    }
     
-    // Color según moneda
-    const isScrip = item.moneda === 'scrip';
-    const badgeColor = isScrip ? 'bg-success' : 'bg-info text-dark';
-    const monedaLabel = isScrip ? 'SCRIP' : 'KP';
+    /* ESTILOS DINÁMICOS POR SECCIÓN */
+    .comfort-style .tienda-card { border-left-color: #ffeb3b; }
+    .comfort-style .cost-badge { background: #ffeb3b; }
+    .comfort-style .btn-comprar { color: #ffeb3b; border-color: #ffeb3b; }
+    .comfort-style .btn-comprar:hover { background: #ffeb3b !important; color: #000 !important; }
 
-    card.innerHTML = `
-      <div class="card h-100" style="background: rgba(40,40,40,0.8); border: 1px solid #555;">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start mb-2">
-            <h5 class="card-title fw-bold" style="color: #ec407a;">${item.nombre}</h5>
-            <span class="badge ${badgeColor} fs-6">${item.costo} ${monedaLabel}</span>
-          </div>
-          <div class="mb-2">
-            ${item.etiquetas.map(t => `<span class="badge bg-secondary me-1">${t}</span>`).join('')}
-          </div>
-          <p class="card-text text-light" style="font-size: 0.9rem;">${item.descripcion}</p>
-        </div>
-        <div class="card-footer" style="background: transparent; border-top: 1px solid #555;">
-          <button class="btn btn-compra w-100 fw-bold" style="background: linear-gradient(90deg, #9c27b0, #ec407a); color: white;">ADQUIRIR</button>
+    .aesthetics-style .tienda-card { border-left-color: #e0e0e0; background: rgba(255,255,255,0.02); }
+    .aesthetics-style .cost-badge { background: #e0e0e0; }
+    .aesthetics-style .btn-comprar { color: #e0e0e0; border-color: #e0e0e0; }
+    .aesthetics-style .btn-comprar:hover { background: #e0e0e0 !important; color: #000 !important; }
+    
+    .possessions-style .tienda-card { border-left-color: #4fc3f7; }
+    .possessions-style .cost-badge { background: #4fc3f7; }
+    .possessions-style .btn-comprar { color: #4fc3f7; border-color: #4fc3f7; }
+    .possessions-style .btn-comprar:hover { background: #4fc3f7 !important; color: #000 !important; }
+
+    .occult-style .tienda-card { border-left-color: #00e676; background: rgba(0, 30, 15, 0.6); }
+    .occult-style .cost-badge { background: #00e676; }
+    .occult-style .btn-comprar { color: #00e676; border-color: #00e676; }
+    .occult-style .btn-comprar:hover { background: #00e676 !important; color: #000 !important; }
+
+    .merchants-style .tienda-card { border-left-color: #ff1744; background: rgba(20, 0, 0, 0.8); }
+    .merchants-style .cost-badge { background: #ff1744; color: #fff; }
+    .merchants-style .btn-comprar { color: #ff1744; border-color: #ff1744; }
+    .merchants-style .btn-comprar:hover { background: #ff1744 !important; color: #fff !important; }
+
+    .mnemosyne-style .tienda-card { border-left-color: #5c7c99; background: rgba(15, 25, 40, 0.8); }
+    .mnemosyne-style .cost-badge { background: #5c7c99; color: #fff; }
+    .mnemosyne-style .btn-comprar { color: #5c7c99; border-color: #5c7c99; }
+    .mnemosyne-style .btn-comprar:hover { background: #5c7c99 !important; color: #fff !important; }
+
+    .blackmarket-style .tienda-card { border-left-color: #b71c1c; background: rgba(25, 0, 0, 0.9); border-style: dashed; }
+    .blackmarket-style .cost-badge { background: #b71c1c; color: #fff; }
+    .blackmarket-style .btn-comprar { color: #b71c1c; border-color: #b71c1c; }
+    .blackmarket-style .btn-comprar:hover { background: #b71c1c !important; color: #fff !important; }
+
+    .patience1-style .tienda-card { border-left-color: #00ff66; background: rgba(0, 20, 5, 0.8); }
+    .patience1-style .cost-badge { background: #00ff66; color: #000; }
+    .patience1-style .btn-comprar { color: #00ff66; border-color: #00ff66; }
+    .patience1-style .btn-comprar:hover { background: #00ff66 !important; color: #000 !important; }
+
+    .patience2-style .tienda-card { border-left-color: #ffea00; background: rgba(25, 25, 0, 0.8); }
+    .patience2-style .cost-badge { background: #ffea00; color: #000; }
+    .patience2-style .btn-comprar { color: #ffea00; border-color: #ffea00; }
+    .patience2-style .btn-comprar:hover { background: #ffea00 !important; color: #000 !important; }
+
+    .patience3-style .tienda-card { border-left-color: #ff3d00; background: rgba(25, 10, 0, 0.8); }
+    .patience3-style .cost-badge { background: #ff3d00; color: #fff; }
+    .patience3-style .btn-comprar { color: #ff3d00; border-color: #ff3d00; }
+    .patience3-style .btn-comprar:hover { background: #ff3d00 !important; color: #fff !important; }
+
+    .auction-style .tienda-card { border-left-color: #d500f9; background: rgba(20, 0, 30, 0.8); border-style: dotted; }
+    .auction-style .cost-badge { background: #d500f9; color: #fff; }
+    .auction-style .btn-comprar { color: #d500f9; border-color: #d500f9; }
+    .auction-style .btn-comprar:hover { background: #d500f9 !important; color: #fff !important; }
+  `;
+  container.appendChild(style);
+
+  let html = `
+    <div class="container mt-4" style="max-width: 1100px;">
+      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">[ REGRESAR AL MENÚ ]</button>
+      
+      <div class="d-flex justify-content-between align-items-end mb-3" style="border-bottom: 4px solid #ec407a; padding-bottom: 10px;">
+        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9; color: #ec407a;">RED DE<br>SUMINISTROS</h1>
+        <div style="font-family: 'Space Mono', monospace; font-size: 0.8rem; text-align: right; max-width: 350px; color: #aaa;">
+          Commissary access granted. All transactions are monitored. Praise CASTLE.
         </div>
       </div>
+
+      <div class="character-hud d-flex justify-content-between align-items-center mb-5 p-3" style="background: rgba(0,0,0,0.6); border: 1px solid #555; border-left: 4px solid #ec407a;">
+        <div>
+          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">AGENTE ACTIVO:</span>
+          <strong style="font-family: 'Anton'; font-size: 1.3rem; color: #fff; margin-left: 10px; letter-spacing: 1px;">${nombrePersonaje}</strong>
+        </div>
+        <div class="d-flex gap-4">
+          <div>
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">SCRIP DISPONIBLE:</span> 
+            <strong id="display-scrip" style="color: #00e676; font-size: 1.4rem; margin-left: 5px;">${currentScrip}</strong>
+          </div>
+          <div>
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">KIT POINTS:</span> 
+            <strong id="display-kp" style="color: #4fc3f7; font-size: 1.4rem; margin-left: 5px;">${currentKP}</strong>
+          </div>
+        </div>
+      </div>
+  `;
+
+  // Iterar sobre cada Sección de la Tienda
+  for (const seccionKey in tiendaItems) {
+    const seccion = tiendaItems[seccionKey];
+    const sectionClass = `${seccion.estilo}-style`; 
+    
+    html += `
+      <div class="tienda-section-header" style="border-color: ${seccion.color};">
+        <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 2px; color: ${seccion.color}; margin: 0;">${seccion.nombre}</h2>
+        <span style="font-family: 'Space Mono', monospace; font-size: 0.8rem; color: #888; max-width: 50%; text-align: right;">${seccion.descripcion}</span>
+      </div>
+      <div class="row g-4 position-relative z-1 ${sectionClass}">
     `;
 
-    // Evento de Compra
-    // Evento de Compra
-    card.querySelector('.btn-compra').addEventListener('click', () => {
-      // Validar saldo
-      if (isScrip) {
-        if (currentScrip < item.costo) {
-          mostrarAlerta('FONDOS INSUFICIENTES', `Necesitas ${item.costo} SCRIP para adquirir este objeto.`, 'error');
-          return;
-        }
-        currentScrip -= item.costo;
-        d.equipo.scrip = currentScrip; 
-        container.querySelector('#display-scrip').textContent = currentScrip;
-      } else {
-        if (currentKP < item.costo) {
-          mostrarAlerta('PUNTOS INSUFICIENTES', `Necesitas ${item.costo} KIT POINTS para adquirir este objeto.`, 'error');
-          return;
-        }
-        currentKP -= item.costo;
-        d.equipo.kitPoints = currentKP; 
-        container.querySelector('#display-kp').textContent = currentKP;
+    // Iterar sobre los Items dentro de la sección
+    for (const itemKey in seccion.items) {
+      const item = seccion.items[itemKey];
+      const tagsHtml = item.tags && item.tags.length > 0 
+        ? `<div style="font-style: italic; color: #888; font-family: 'Space Mono', monospace; font-size: 0.75rem; margin-bottom: 8px;">${item.tags.join(', ')}</div>` 
+        : '<div style="margin-bottom: 8px;"></div>';
+      
+      html += `
+        <div class="col-md-4 col-sm-6">
+          <div class="tienda-card p-3">
+            <div class="watermark">${seccion.marca}</div>
+            <div class="position-relative z-1 d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h4 style="font-family: 'Anton', sans-serif; font-size: 1.2rem; letter-spacing: 1px; color: #fff; margin:0;">
+                  ${item.titulo}
+                </h4>
+                <div class="cost-badge shadow-sm" title="Costo en SCRIP">
+                  ${item.costo}
+                </div>
+              </div>
+              ${tagsHtml}
+              <p style="font-family: 'Space Mono', monospace; font-size: 0.8rem; color: #ccc; line-height: 1.4; margin-bottom: 15px; flex-grow: 1;">
+                ${item.desc}
+              </p>
+              <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-seccion="${seccionKey}" data-id="${itemKey}" style="background: transparent; font-family: 'Space Mono', monospace;">
+                [ ADQUIRIR ]
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    html += `</div>`; // Cierra el row
+  }
+
+  html += `</div>`; // Cierra container principal
+  container.innerHTML += html;
+
+  // --- EVENTOS ---
+  container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
+
+  // Lógica de compra
+  const botonesComprar = container.querySelectorAll('.btn-comprar');
+  botonesComprar.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const seccionId = e.target.getAttribute('data-seccion');
+      const itemId = e.target.getAttribute('data-id');
+      const item = tiendaItems[seccionId].items[itemId];
+
+      if (currentScrip < item.costo) {
+        mostrarAlerta("FONDOS INSUFICIENTES", `Necesitas ${item.costo} SCRIP. Tienes ${currentScrip}.`, "error");
+        return;
       }
 
-      // Añadir al inventario
-      const invActual = d.equipo.inventario || "";
-      const separador = invActual.trim() === "" ? "" : "\n";
-      d.equipo.inventario = invActual + separador + `- ${item.nombre} [${item.etiquetas.join(', ')}]`;
+      // 1. Restar fondos y actualizar UI
+      currentScrip -= item.costo;
+      d.equipo.scrip = currentScrip;
+      container.querySelector('#display-scrip').textContent = currentScrip;
+      
+      // 2. Agregar al inventario de texto
+      let inventarioActual = d.equipo.inventario || "";
+      const tagsString = item.tags.length > 0 ? ` [${item.tags.join(', ')}]` : '';
+      const nuevoItem = `- ${item.titulo}${tagsString}`;
+      
+      d.equipo.inventario = inventarioActual.trim() === "" 
+        ? nuevoItem 
+        : inventarioActual + "\n" + nuevoItem;
 
+      // 3. Guardar en Store y Base de Datos (Python)
       setPersonajeActivo(state.personajeActivoId, d);
 
-      // Guardado Automático 
       if (window.pywebview) {
-        window.pywebview.api.guardar_personaje(d).then(res => {
-          if (res.status === 'success') {
-            mostrarAlerta('COMPRA EXITOSA', `¡Has adquirido: ${item.nombre}! Se ha guardado en tu inventario y el saldo ha sido descontado.`);
+        window.pywebview.api.guardar_personaje(d).then(respuesta => {
+          if (respuesta.status === 'success') {
+            mostrarAlerta("COMPRA APROBADA", `[${item.titulo}] añadido a tu inventario.\nCosto: -${item.costo} SCRIP.`);
           } else {
-            mostrarAlerta('ERROR DE GUARDADO', 'Compra realizada en memoria, pero falló el guardado en base de datos: ' + res.mensaje, 'error');
+            mostrarAlerta("ERROR", "No se pudo guardar la compra en la base de datos.", "error");
           }
         });
       } else {
-        mostrarAlerta('MODO WEB', `¡${item.nombre} adquirido! (Compra guardada en RAM, no en base de datos).`);
+        mostrarAlerta("COMPRA APROBADA (MODO WEB)", `[${item.titulo}] adquirido. Guardado en memoria RAM.`);
       }
     });
-    catalogoDiv.appendChild(card);
   });
 
   return container;

@@ -1,9 +1,11 @@
 import './style.css'
 import { renderMenu } from './views/menu.js';
 import { renderPersonaje } from './views/personaje.js';
-import { renderKits } from './views/kits.js';
 import { renderCategorias } from './views/categorias.js';
 import { renderTienda } from './views/tienda.js';
+import { renderExpansion } from './views/expansion.js';
+import { renderBoundWeapons } from './views/boundWeapons.js';
+import { renderCursedItems } from './views/cursedItems.js';
 
 const app = document.getElementById('app');
 
@@ -22,11 +24,6 @@ export function navegar(vista) {
       app.appendChild(renderPersonaje());
       break;
 
-    case 'kits':
-      document.body.classList.add('kits-bg');
-      app.appendChild(renderKits());
-      break;
-
     case 'categorias':
       document.body.classList.add('categorias-bg');
       app.appendChild(renderCategorias());
@@ -37,6 +34,19 @@ export function navegar(vista) {
       app.appendChild(renderTienda());
       break;
       
+    case 'expansion':
+      document.body.style.backgroundColor = "#000"; // Puedes cambiar esto si quieres un fondo específico
+      app.appendChild(renderExpansion());
+      break;
+     
+    case 'boundWeapons':
+     app.appendChild(renderBoundWeapons());
+     break;
+
+     case 'cursedItems':
+     app.appendChild(renderCursedItems());
+     break;
+
     default:
       navegar('menu');
   }

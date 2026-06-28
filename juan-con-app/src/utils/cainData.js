@@ -1,4 +1,286 @@
 // src/utils/cainData.js
+export const expansionKits = {
+
+  // --- KITS BASE / POSESIONES ---
+
+ 
+
+  "KS3_BIKER": {
+
+    codigo: "KS3",
+
+    titulo: "BIKER KIT",
+
+    costo: 4,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Allocated with approval. You have a sturdy helmet (1 KP) and access to a motorbike on missions. The bike has a 6 talisman for harm and can fit two people comfortably. If it's totaled, you are docked 2 scrip for a replacement."
+
+  },
+
+  "K41_REPAIR": {
+
+    codigo: "K41",
+
+    titulo: "REPAIR KIT",
+
+    costo: 4,
+
+    tags: ["Conspicuous", "Focus"],
+
+    descripcion: "Standardized kit equipped with all the tools necessary for on-field repair jobs. Spend 1 KP to pull out one of the following: Adjustable wrench, plier, screwdriver set, 20 fasteners (bolts, nuts, screws, or nails), hammer, ratchet, wheel brace (2 KP)."
+
+  },
+
+ 
+
+  // --- RED MARKET KITS (LEBA) ---
+
+  "NA_MUSES": {
+
+    codigo: "N/A",
+
+    titulo: "MUSES' KIT",
+
+    costo: 3,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Equipped with an echo chamber bubble to remain unheard from CAIN officials. Spend 1 KP to pull out one of the following: Electric music instrument, accoustic music instrument, tuner, speaker, audio connecting cables, DJ booth (2 KP), echo bubble (2 KP)."
+
+  },
+
+  "NA_TERRORIST": {
+
+    codigo: "N/A",
+
+    titulo: "TERRORIST KIT",
+
+    costo: 5,
+
+    tags: ["Conspicuous", "Focus"],
+
+    descripcion: "High ordnance, explosives, extremely dangerous to all humans. Be careful with this. Spend 1 KP to pull out one of the following: explosive grenade, molotov, C4, M60 machine gun (2 KP), mini-gun (2 KP), full metal jacket ammunition box (2 KP), High explosive weaponry (RPG, Grenade Launcher, etc...) (2 KP)."
+
+  },
+
+  "NA_REPORTER": {
+
+    codigo: "N/A",
+
+    titulo: "REPORTER KIT",
+
+    costo: 3,
+
+    tags: [],
+
+    descripcion: "To let your voice shout outwards upon the world. You have a message. Let it be known. Spend 1 KP to pull out one of the following: Propaganda poster, megaphone, speaker, voice changer, facemask, professional camera (2 KP), ink printer, ink, typewritter."
+
+  },
+
+  "NA_TOXIN": {
+
+    codigo: "N/A",
+
+    titulo: "TOXIN KIT",
+
+    costo: 5,
+
+    tags: [],
+
+    descripcion: "Favors and connections allow one to gather these produce without provoking CASTLE. Spend 1 KP to pull out one of the following: Alcohol at less than 10%, Alcohol at or higher than 10% (2 KP), 1g of hard drug (Meth, LSD, etc...) (2 KP), a pack of cigarettes, Weed."
+
+  },
+
+  "NA_GARDEN": {
+
+    codigo: "N/A",
+
+    titulo: "GARDEN KIT",
+
+    costo: 5,
+
+    tags: [],
+
+    descripcion: "Tools and supplies to plant your very own garden, seeds provided for 0 KP each. Spend 1 KP to pull out one of the following: A fresh produce (fruit, vegetable, etc...), shovel, hoe, watering can, bucket, shears, pruners, garden boots, handheld scycle."
+
+  },
+
+  "NA_CHEF": {
+
+    codigo: "N/A",
+
+    titulo: "CHEF KIT",
+
+    costo: 3,
+
+    tags: [],
+
+    descripcion: "Array of instruments to allow one to cook anywhere they so desire, fueled by love. Spend 1 KP to pull out one of the following: Pans, pots, bowls, chopping board, wooden utensils, steel utensils, rolling pin, cookers, firecamp wood, peelers."
+
+  },
+
+
+
+  // --- KITS DE TRABAJO CASTLE ---
+
+  "CLERICAL_KIT": {
+
+    codigo: "N/A",
+
+    titulo: "CLERICAL KIT",
+
+    costo: 3,
+
+    tags: [],
+
+    descripcion: "Some items may need Focus. Official kit of exorcists performing clerical or research duties for senior CAIN staff. Spend 1 KP to pull out one of the following: Hard copy of a SEER archive almanac (2 KP), good quality eyeglasses, a few good pens, thick binder, local area history notes."
+
+  },
+
+  "CLEANER_KIT": {
+
+    codigo: "N/A",
+
+    titulo: "CLEANER KIT",
+
+    costo: 2,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Official kit of exorcists performing cleaning duties in their off-time, tasked with cleaning up the aftermath of other hunts. Odious work. Spend 1 KP to pull out one of the following: Stain and waterproof overalls, goggles, gas mask, heavy gloves, antitoxin (2 KP, 1 charge)."
+
+  },
+
+  "DELINQUENT_KIT": {
+
+    codigo: "N/A",
+
+    titulo: "DELINQUENT KIT",
+
+    costo: 2,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Unsanctioned by commissary, mostly black market. Spend 1 KP to pull out one of the following: Pocket knife, lighter, boot knife, pack of various cigarettes, hair pins, hair grease."
+
+  },
+
+  "DRIVER_KIT": {
+
+    codigo: "N/A",
+
+    titulo: "DRIVER KIT",
+
+    costo: 6,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Allocated with approval. You have good quality driving gloves (1KP) and access to a car on missions. The car has a 10 talisman for harm and can fit four people comfortably. If it's totaled, you are docked 2 scrip for a replacement."
+
+  },
+
+  "K5_FIELD": {
+
+    codigo: "K5",
+
+    titulo: "FIELD KIT",
+
+    costo: 3,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Official kit of exorcists performing field monitoring work. Spend 1 KP to pull out one of the following: Waterproof notebook, all-weather cape, good boots, survival food, tent and sleeping bag (3 KP), optical scope."
+
+  },
+
+  "JUNK_KIT": {
+
+    codigo: "N/A",
+
+    titulo: "JUNK KIT",
+
+    costo: 2,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Scrounged in parts. Spend 1 KP to pull out one of the following: Rubber bands, wiring kit, good pen, chewing gum, screwdriver, tape, c-clamps, crowbar, dented toolbox."
+
+  },
+
+  "K51_MONITOR": {
+
+    codigo: "K51",
+
+    titulo: "MONITOR KIT",
+
+    costo: 3,
+
+    tags: [],
+
+    descripcion: "Official kit of exorcists working as monitors in its storage facilities. Spend 1 KP to pull out one of the following: Two way radio, heavy duty flashlight, shock baton, cap, flash bang grenade (2 KP)."
+
+  },
+
+  "K59_MORGUE": {
+
+    codigo: "K59",
+
+    titulo: "MORGUE KIT",
+
+    costo: 3,
+
+    tags: [],
+
+    descripcion: "Some items may need Focus. Official kit of exorcists performing forensic work on the classified bodies of mundane humans brought into CAIN facilities. Some have been affected by terrifying forces and require memory wipes post work. Spend 1 KP to pull out one of the following: Tweezers, compact magnifying scope, scalpel, sample collector, compact breathing mask, wet wipes."
+
+  },
+
+  "K45_PORTER": {
+
+    codigo: "K45",
+
+    titulo: "PORTER KIT",
+
+    costo: 2,
+
+    tags: ["Conspicuous"],
+
+    descripcion: "Official kit of junior exorcists working as porters in its cavernous internal facilities. Spend 1 KP to pull out one of the following: Sturdy backpack, foldable ladder, pitons, ice pick, 30ft of good quality cord for securing cargo, flashlight."
+
+  },
+
+  "K36_STUDY": {
+
+    codigo: "K36",
+
+    titulo: "STUDY KIT",
+
+    costo: 2,
+
+    tags: [],
+
+    descripcion: "Official kit of students of all ages continuing their education in school facilities while on-job. Spend 1 KP to pull out one of the following: Electronic dictionary, translation guide, local map, pencil case, notebook, textbook on a relevant subject (2 KP)."
+
+  },
+
+  "T12_WARDEN": {
+
+    codigo: "T12",
+
+    titulo: "WARDEN KIT",
+
+    costo: 2,
+
+    tags: [],
+
+    descripcion: "Official kit of junior exorcists working as door watchmen for extremely sensitive TEMERITY facilities built to contain forces beyond human comprehension. Highly vetted. Spend 1 KP to pull out one of the following: Holy text (2 KP), prayer beads, standard issue great dagger, suicide pill, scented oil, antique censer."
+
+  }
+
+};
+
 
 export const blasfemiasData = {
   "TENSION": {
@@ -152,5 +434,17 @@ export const virtudesData = {
       "III: Puedes usar una habilidad de agenda de otro aliado."
     ],
     highBlasphemy: "ENTWINE: Comparte mente y cuerpo con otro exorcista. Consume todos los Psyche Bursts."
+  },
+  "PATIENCE": {
+    titulo: "THE CYNIC",
+    color: "#00ff66", // Verde brillante, característico del arte de Patience
+    strictures: ["Nunca pierdas la calma, mantén la cabeza fría.", "Tira 0D cuando te tomes algo en serio."],
+    bondAbilities: [
+      "I: Una vez por escena, puedes reemplazar cualquier habilidad que tengas en 0 puntos con PSYCHE (sufres 1 SIN, y si la acción no era arriesgada, ahora lo es).",
+      "II: Ganas la blasfemia TOME. Puedes crear un grabado una vez por misión.",
+      "III: Puedes crear dos grabados para tu tomo por misión."
+    ],
+    highBlasphemy: "TOME: Invoca un artefacto psíquico para almacenar habilidades (Engravings). Consume 3 ranuras de grabado si intentas grabar una Blasfemia Alta."
   }
+
 };
