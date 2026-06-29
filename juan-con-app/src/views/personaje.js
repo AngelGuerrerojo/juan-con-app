@@ -4,7 +4,8 @@ import {
   blasfemiasData, 
   agendas, 
   sinMarks,
-  virtudesData 
+  virtudesData,
+  quirksData // <-- Quirks importados correctamente
 } from '../utils/cainData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import imgDefaultAvatar from '../assets/exorcist.png';
@@ -732,35 +733,65 @@ export function renderPersonaje() {
   selB2.addEventListener('change', (e) => updateLogoYTextos(e.target, '#logoBlasfemia2', '#infoBlasfemia2'));
 
   const selectHabilidad = container.querySelector('#selectHabilidad');
+  
+  // 1. LÓGICA DE QUIRKS: Cuando eliges la Blasfemia (Origen de Poder)
   selHabilidadOrigen.addEventListener('change', (e) => {
     const blas = e.target.value;
     selectHabilidad.innerHTML = '<option selected disabled value="">[ SELECCIONAR HABILIDAD ]</option>';
     container.querySelector('#previewHabilidad').style.display = 'none';
+    
     if (blasfemiasData[blas]) {
+      // Cargar habilidades normales
       blasfemiasData[blas].habilidades.forEach((hab, index) => {
         const nombreCorto = hab.split('(')[0].trim() || hab.split(':')[0].trim();
         selectHabilidad.add(new Option(nombreCorto, index));
       });
+      
+      // Cargar Quirks (si tiene)
+      if (quirksData[blas]) {
+        quirksData[blas].forEach((quirk, index) => {
+          // Usamos 'quirk_X' como value para diferenciarlo de las habilidades normales
+          selectHabilidad.add(new Option(`[QUIRK] ${quirk.titulo}`, `quirk_${index}`));
+        });
+      }
     }
   });
 
+  // 2. LÓGICA DE QUIRKS: Cuando seleccionas una Habilidad o un Quirk de la lista
   selectHabilidad.addEventListener('change', (e) => {
     const blas = selHabilidadOrigen.value;
-    const index = e.target.value;
-    const habRaw = blasfemiasData[blas].habilidades[index];
-    const match = habRaw.match(/^([^()]+?)(?:\s*\(([^)]+)\))?:\s*([\s\S]*)$/);
+    const val = e.target.value;
     const previewDiv = container.querySelector('#previewHabilidad');
 
-    if (match) {
-      previewDiv.querySelector('#previewHabTitulo').textContent = match[1].trim();
-      const tags = match[2] ? match[2].trim().split(',').map(t => `<span style="border:1px solid #fff; padding:2px 5px; margin-right:5px; color:#ccc;">${t.trim()}</span>`).join('') : '';
-      previewDiv.querySelector('#previewHabTags').innerHTML = tags;
-      previewDiv.querySelector('#previewHabDesc').textContent = match[3].trim();
+    if (val.startsWith('quirk_')) {
+      // Es un Quirk
+      const index = parseInt(val.split('_')[1]);
+      const quirk = quirksData[blas][index];
+      
+      previewDiv.querySelector('#previewHabTitulo').textContent = quirk.titulo;
+      previewDiv.querySelector('#previewHabTags').innerHTML = `
+        <span style="border:1px solid #ffeb3b; padding:2px 5px; margin-right:5px; color:#ffeb3b;">QUIRK</span>
+        <span style="border:1px solid #ccc; padding:2px 5px; margin-right:5px; color:#ccc;">Reemplaza: ${quirk.reemplaza}</span>
+      `;
+      previewDiv.querySelector('#previewHabDesc').textContent = quirk.descripcion;
     } else {
-      previewDiv.querySelector('#previewHabTitulo').textContent = habRaw.split('(')[0] || 'Habilidad';
-      previewDiv.querySelector('#previewHabTags').innerHTML = '';
-      previewDiv.querySelector('#previewHabDesc').textContent = habRaw;
+      // Es una habilidad normal
+      const index = val;
+      const habRaw = blasfemiasData[blas].habilidades[index];
+      const match = habRaw.match(/^([^()]+?)(?:\s*\(([^)]+)\))?:\s*([\s\S]*)$/);
+
+      if (match) {
+        previewDiv.querySelector('#previewHabTitulo').textContent = match[1].trim();
+        const tags = match[2] ? match[2].trim().split(',').map(t => `<span style="border:1px solid #fff; padding:2px 5px; margin-right:5px; color:#ccc;">${t.trim()}</span>`).join('') : '';
+        previewDiv.querySelector('#previewHabTags').innerHTML = tags;
+        previewDiv.querySelector('#previewHabDesc').textContent = match[3].trim();
+      } else {
+        previewDiv.querySelector('#previewHabTitulo').textContent = habRaw.split('(')[0] || 'Habilidad';
+        previewDiv.querySelector('#previewHabTags').innerHTML = '';
+        previewDiv.querySelector('#previewHabDesc').textContent = habRaw;
+      }
     }
+    
     previewDiv.style.display = 'block';
   });
 
@@ -790,12 +821,28 @@ export function renderPersonaje() {
     container.querySelector('#inventarioHabilidades').appendChild(div);
   };
 
+  // 3. LÓGICA DE QUIRKS: Cuando le das al botón de "INCORPORAR AL EXPEDIENTE"
   container.querySelector('#btnAgregarHabilidad').addEventListener('click', () => {
     const blas = selHabilidadOrigen.value;
-    const index = selectHabilidad.value;
-    if (!blas || !index) { mostrarAlerta('ERROR', 'Selecciona una habilidad para incorporar.', 'error'); return; }
-    const habRaw = blasfemiasData[blas].habilidades[index];
-    agregarTarjetaHabilidad(habRaw);
+    const val = selectHabilidad.value;
+    
+    if (!blas || !val) { 
+      mostrarAlerta('ERROR', 'Selecciona una habilidad o quirk para incorporar.', 'error'); 
+      return; 
+    }
+
+    if (val.startsWith('quirk_')) {
+      // Formateamos el Quirk para que el regex de la tarjeta lo lea perfectamente
+      const index = parseInt(val.split('_')[1]);
+      const quirk = quirksData[blas][index];
+      const habRaw = `${quirk.titulo} (QUIRK - Reemplaza: ${quirk.reemplaza}): ${quirk.descripcion}`;
+      agregarTarjetaHabilidad(habRaw);
+    } else {
+      // Habilidad normal
+      const index = val;
+      const habRaw = blasfemiasData[blas].habilidades[index];
+      agregarTarjetaHabilidad(habRaw);
+    }
   });
 
   const selectAgenda = container.querySelector('#agenda');
@@ -885,19 +932,58 @@ export function renderPersonaje() {
     container.querySelector(contenedorId).appendChild(div);
   };
 
+ // --- ACTUALIZACIÓN SIN MARKS ---
   const selectMarcaPrincipal = container.querySelector('#selectMarcaPrincipal');
   const selectSubMarca = container.querySelector('#selectSubMarca');
-  Object.keys(sinMarks).forEach(key => selectMarcaPrincipal.add(new Option(key, key)));
+  
+  // Llenar el primer menú con las llaves de sinMarks ("EYES", "JAW", etc.)
+  Object.keys(sinMarks).forEach(key => selectMarcaPrincipal.add(new Option(sinMarks[key].titulo, key)));
 
+  // Al cambiar la marca principal (Ej: EYES)
   selectMarcaPrincipal.addEventListener('change', (e) => {
     const chosen = e.target.value;
-    selectSubMarca.innerHTML = '<option selected disabled value="">[ SELECCIONAR ]</option>';
-    (sinMarks[chosen].subMarcas || []).forEach(s => selectSubMarca.add(new Option(s, s)));
+    selectSubMarca.innerHTML = '<option selected disabled value="">[ SELECCIONAR MANIFESTACIÓN ]</option>';
+    
+    // Si la marca existe, llenamos el segundo menú con los niveles del 1 al 6
+    if (sinMarks[chosen] && sinMarks[chosen].habilidades) {
+      const habilidades = sinMarks[chosen].habilidades;
+      for (const nivel in habilidades) {
+        // En el menú desplegable solo mostramos "Manifestación Nivel X"
+        selectSubMarca.add(new Option(`Manifestación Nivel ${nivel}`, nivel));
+      }
+    }
   });
 
+  // Al hacer clic en "REGISTRAR MARCA"
   container.querySelector('#btnAgregarMarca').addEventListener('click', () => {
-    if(!selectMarcaPrincipal.value || !selectSubMarca.value) { mostrarAlerta('ERROR', 'Selecciona marca y sub-marca.', 'error'); return; }
-    agregarItemInventarioBasico(`<span style="color:#ff1744;">[${selectMarcaPrincipal.value}]</span> ${selectSubMarca.value}`, '#inventarioMarcas', 'marca-texto');
+    const marcaKey = selectMarcaPrincipal.value;
+    const nivelElegido = selectSubMarca.value;
+    
+    if(!marcaKey || !nivelElegido) { 
+      mostrarAlerta('ERROR', 'Selecciona anomalía y nivel de manifestación.', 'error'); 
+      return; 
+    }
+    
+    // Obtenemos los textos de cainData.js
+    const marcaData = sinMarks[marcaKey];
+    const tituloMarca = marcaData.titulo;
+    const apariencia = marcaData.apariencia;
+    const habilidadTexto = marcaData.habilidades[nivelElegido];
+
+    // Formateamos cómo se verá en el Historial de Mutación
+    const htmlMarca = `
+      <div style="margin-bottom: 5px;">
+        <span style="color:#ff1744; font-weight: bold;">[${tituloMarca} - NVL ${nivelElegido}]</span>
+      </div>
+      <div style="font-size: 0.75rem; color: #aaa; margin-bottom: 5px; font-style: italic;">
+        Apariencia: ${apariencia}
+      </div>
+      <div style="font-size: 0.85rem; color: #fff;">
+        ${habilidadTexto}
+      </div>
+    `;
+
+    agregarItemInventarioBasico(htmlMarca, '#inventarioMarcas', 'marca-texto');
   });
 
   // --- 4. RELLENAR DATOS EN LA HOJA (Manejador de vistas corregido) ---

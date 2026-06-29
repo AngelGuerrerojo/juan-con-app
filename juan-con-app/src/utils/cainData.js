@@ -1500,12 +1500,69 @@ export const agendas = {
   }
 };
 
+// ============================================================================
+// 8. SIN MARKS (MARCAS DE PECADO)
+// ============================================================================
 export const sinMarks = {
-  "Obsession": {
-    subMarcas: ["Weapon", "Person", "Place"]
+  "EYES": {
+    titulo: "1. EYES",
+    apariencia: "Black or altered sclera, white iris, split, slit, or duplicate pupil.",
+    habilidades: {
+      1: "You can see clearly up to extreme distance, as if you could 'zoom in' your vision.",
+      2: "You can see through walls and nonliving matter in short distance.",
+      3: "When closed, you can sense the ambient emotional state of nearby humans or exorcists. Once a hunt, gain +1D when acting on this.",
+      4: "Once a hunt, you can momentarily paralyze a human by merely looking at them. The effect lasts until you break eye contact, a minute passes, or either of you suffer harm.",
+      5: "You can see clearly in the dark and are unaffected by darkness, weather, or obscurement.",
+      6: "Gain +1D to Surveillance or Investigation. This could put you up to 4D base."
+    }
   },
-  "Fear": {
-    subMarcas: ["Darkness", "Heights", "Open Spaces"]
+  "JAW": {
+    titulo: "2. JAW",
+    apariencia: "Split or extended jaw, pharyngeal jaw, fangs, black tongue, viscous saliva.",
+    habilidades: {
+      1: "You can spit black venom up to short distance. It's a mundane ranged weapon with about the same effectiveness as a pistol.",
+      2: "You can gain 1d3 sin to re-roll any roll requiring speech, taking the second result as final.",
+      3: "You can whisper short messages into the wind of 6 words or less that a target of your choice can hear in their ear within long distance. The target cannot reply.",
+      4: "You gain +1D when negotiating with, commanding, or convincing humans.",
+      5: "Once a hunt, you can give a short, one word command to a human, who then immediately attempts to follow it to the best of their ability. Humans will not obey obviously harmful commands.",
+      6: "Gain +1D to Authority, Connection, or Negotiation. This could put you up to 4D base."
+    }
+  },
+  "BACK_OR_CHEST": {
+    titulo: "3. BACK OR CHEST",
+    apariencia: "Spines, lesions, skin discoloration or warping, rapid regeneration, hardened or loose skin or scales, vestigial wings, extra ribs.",
+    habilidades: {
+      1: "You can roll an extra resting die while resting. If you do, gain the same amount of sin.",
+      2: "You no longer need to breathe. You are no longer affected by mundane toxin or poison. You cannot become intoxicated by alcohol.",
+      3: "When you rest, you can gain 1d3 sin to remove an affliction or hook.",
+      4: "You have a chance of ignoring any injury (roll a d6, ignore on a 6).",
+      5: "Automatically erase 1 stress when pressure increases.",
+      6: "Gain +1D to Conditioning. This could put you up to 4D base."
+    }
+  },
+  "ARMS_OR_HANDS": {
+    titulo: "4. ARMS OR HANDS",
+    apariencia: "Claws, split hand or arm, extra arm, twisting skin or muscles, discoloration, extra fingers.",
+    habilidades: {
+      1: "You can gain 1d3 sin when performing a feat of physical strength to increase the CAT of that feat by +2.",
+      2: "Once a hunt, you may merge any single mundane weapon or item you could hold into your flesh, able to conceal or produce it at will.",
+      3: "Once a hunt, you can dissolve all non-living matter in a cube about 1/2 CAT size into a black sludge with a touch of your third (ring) finger.",
+      4: "Once a hunt, you can gain 1d3 sin to morph your arm or hand into a melee weapon for a scene. It is a supernatural melee weapon of 1/2 CAT potency.",
+      5: "You can re-roll any force or interfacing roll, taking the second result as final. If you do, gain 1d3 sin.",
+      6: "Gain +1D to Force or Coordination. This could put you up to 4D base."
+    }
+  },
+  "SKIN_HAIR_LEGS": {
+    titulo: "5. SKIN, HAIR, OR LEGS",
+    apariencia: "Major discoloration or bleaching, transparent skin, warping of gait, digitigrade or multiple legs, patchiness, change in hair color.",
+    habilidades: {
+      1: "You can gain 1d3 sin to leap up to an object CAT size in height without rolling. You can do this as part of an action roll.",
+      2: "While touching them with your bare flesh, you can climb or walk on walls as though they were flat surfaces.",
+      3: "You have +1D when running or sprinting on open ground, such as a road.",
+      4: "You can gain 1 sin during an action roll to glide a long distance through the air as part of the action. You have to start at height to gain this benefit.",
+      5: "You can gain 1d3 sin to go completely invisible to mundane perception for the duration of an action roll.",
+      6: "Gain +1D to Covert or Interfacing. This could put you up to 4D base."
+    }
   }
 };
 
@@ -1513,112 +1570,337 @@ export const virtudesData = {
   "JUSTICE": {
     titulo: "THE EXECUTIONER",
     color: "#ec407a",
-    strictures: ["No puedes desobedecer órdenes de un superior.", "Tira 0D en acciones que creas que romperían la ley."],
-    bondAbilities: [
-      "I: Ganas XP adicional si cumpliste el dogma de CAIN.",
-      "II: Ganas la blasfemia LAW (1 uso/cacería).",
-      "III: Si ejecutas un Sin, -1 SIN tras halving. Si fallas/perdonas, +1d3 SIN."
+    strictures: [
+      "You cannot disobey orders from a superior.",
+      "Always roll 0D on actions you believe would break the law."
     ],
-    highBlasphemy: "LAW: Crea una 'Corte' en un área CAT+1. Ajusta la realidad física según los términos elegidos."
+    bondAbilities: [
+      "0: Gain an extra xp trigger: Did you uphold the dogma of CAIN?",
+      "I: Gain the Law blasphemy. You can use it once a hunt.",
+      "II: If you executed a sin rather than sparing it, then lower sin by 1 after halving it. If you spared a sin or failed to execute it, increase sin by 1d3 after halving it instead.",
+      "III: You always gain the last effect of Law for free (make something specific less hard or risky)."
+    ],
+    highBlasphemy: "LAW: Create a 'Court' within a CAT+1 area. Alter physical reality according to the chosen terms."
   },
+
   "CHASTITY": {
     titulo: "THE RESTRAINT",
     color: "#e91e63",
-    strictures: ["No puedes realizar actos inmodestos o indecentes."],
-    bondAbilities: [
-      "I: No puedes hacer contacto piel con piel (flotas a 2 pulgadas).",
-      "II: Ganas la blasfemia IRON MAIDEN.",
-      "III: Ganas +1 personalización para IRON MAIDEN al inicio de cada misión."
+    strictures: [
+      "You cannot engage in immodest or indecent acts.",
+      "You always roll 0D on actions involving skin-to-skin contact with another human or exorcist."
     ],
-    highBlasphemy: "IRON MAIDEN: Invoca armadura psicocinética mediante entrega orbital. Requiere todos los Psyche Bursts."
+    bondAbilities: [
+      "0: You can force humans to be unable to make skin contact with you, always hovering at least 2 inches away. You may do this once a mission and it lasts until rest.",
+      "I: Gain the Iron Maiden blasphemy.",
+      "II: Gain +1 customization for free at the start of each mission for your Iron Maiden.",
+      "III: When using Iron Maiden and answering “yes” on all three questions, you summon it exactly where you want it. If using this offensively, it deals a number of slashes equal to your ½ CAT."
+    ],
+    highBlasphemy: "IRON MAIDEN: Summon a psychokinetic suit of armor through orbital deployment."
   },
+
   "SOBRIETY": {
     titulo: "THE RESOLUTE",
     color: "#ff9800",
-    strictures: ["No puedes consumir sustancias.", "Siempre tira 0D en acciones para evitar el dolor."],
-    bondAbilities: [
-      "I: Nunca molestas a otros al rechazar ofertas.",
-      "II: Ganas la blasfemia CLARITY (1 uso/misión).",
-      "III: Acceso a 'Lucidity of the Broken Mind' como pasiva permanente."
+    strictures: [
+      "You cannot consume intoxicating substances.",
+      "You always roll 0D on actions taken to avoid immediate pain."
     ],
-    highBlasphemy: "CLARITY: Inmunidad a daño psíquico mediante dolor extremo. Consume todos los Psyche Bursts."
+    bondAbilities: [
+      "0: You never upset another individual when turning them down: offers, substances, advances, or otherwise.",
+      "I: Gain the Clarity power. You may use it once per mission.",
+      "II: You gain the ability to borrow scrip from other exorcists. Once per mission, breaking your first stricture relieves 1 sin.",
+      "III: You gain access to Lucidity of the Broken Mind. You may only activate it when you are on the brink of death and it persists afterwards as a permanent passive."
+    ],
+    highBlasphemy: "CLARITY: Enter a supernatural danger-response state through extreme pain."
   },
+
   "ABSOLUTION": {
     titulo: "THE MOURNER",
     color: "#f4511e",
-    strictures: ["No puedes cometer actos de crueldad.", "Siempre tira 0D en acciones que pongan en peligro a inocentes."],
-    bondAbilities: [
-      "I: Escuchas confesiones a cualquier distancia.",
-      "II: Ganas la blasfemia GUILLOTINE (1 uso/misión).",
-      "III: Puedes usar GUILLOTINE sacrificando un miembro a cambio de +2D."
+    strictures: [
+      "You cannot commit acts of cruelty or prolong suffering.",
+      "You always roll 0D on actions that place civilians or innocents in harm's way."
     ],
-    highBlasphemy: "GUILLOTINE: Suma el Sin 'Guillotine' para destruir un área de espacio instantáneamente."
+    bondAbilities: [
+      "0: When someone tries to confess the truth to you, you can always hear it, regardless of distance, physical, or psychic barriers.",
+      "I: Gain the Guillotine power. You may use it once per mission.",
+      "II: You may take 2 non-lethal stress to gain +2D on any roll to connect to, empathize with, or get closer to any other individual.",
+      "III: You may use Guillotine multiple times in a mission. For every time after the first you must sacrifice an existing limb of your choice. If you have no more limbs to sacrifice, your body disappears after the blasphemy resolves. Make a new exorcist."
+    ],
+    highBlasphemy: "GUILLOTINE: Summon the Sin Guillotine to instantly destroy an area."
   },
+
   "FAITH": {
     titulo: "THE TIMID",
     color: "#ffffff",
-    strictures: ["No puedes dañar a nadie.", "Tira 0D en acciones descorteses."],
-    bondAbilities: [
-      "I: Si comes dulces, alivia 1 de SIN.",
-      "II: Ganas la blasfemia NULL (1 uso/cacería).",
-      "III: Sin overflow solo reduce el cap en 1."
+    strictures: [
+      "You cannot harm anyone.",
+      "You always roll 0D on rude or discourteous actions."
     ],
-    highBlasphemy: "NULL: Inmunidad total a fenómenos psíquicos. Consume todos los Psyche Bursts."
+    bondAbilities: [
+      "0: Once a hunt, if you are able to eat sweets, you can relieve 1 sin.",
+      "I: You gain the Null blasphemy. You can use it once a hunt.",
+      "II: Sin overflow only reduces your sin overflow cap by 1 instead of 2.",
+      "III: When you so choose, your Null Blasphemy becomes the Immaculate Defiance of Heaven. This choice is irreversible."
+    ],
+    highBlasphemy: "NULL: Complete immunity to psychic phenomena."
   },
+
   "PRUDENCE": {
     titulo: "THE NEGOTIATOR",
     color: "#2196f3",
-    strictures: ["Debes honrar todos los tratos.", "Tira 0D cuando eliges violencia sobre negociación."],
-    bondAbilities: [
-      "I: Los tratos sellados con apretón de manos son vinculantes bajo pena de muerte.",
-      "II: Ganas la blasfemia SHAKE (1 uso/cacería).",
-      "III: Tu habilidad de rango 0 se aplica también a Exorcistas y Sins."
+    strictures: [
+      "You must honor every agreement you make.",
+      "You always roll 0D when choosing violence over negotiation."
     ],
-    highBlasphemy: "SHAKE: Obliga a seguir las reglas de un juego bajo pena de muerte."
+    bondAbilities: [
+      "0: When you shake hands with a willing human on a deal or promise, if someone breaks it, they suffer instant death. This applies to you, and both you and your target are aware of the effects.",
+      "I: Gain the Shake blasphemy. You can use it once a hunt.",
+      "II: Your rank 0 ability now applies to exorcists and sins.",
+      "III: You can use Shake once again during a hunt, but if you do, the GM picks the game."
+    ],
+    highBlasphemy: "SHAKE: Force participants to obey the rules of a game."
   },
+
   "HOPE": {
     titulo: "THE DREAMER",
     color: "#9c27b0",
-    strictures: ["No puedes tomar acciones ruidosas o que atraigan atención.", "Tiras 0D en acciones de 'set up'."],
-    bondAbilities: [
-      "I: Una vez por misión, re-tira cualquier acción de sigilo.",
-      "II: Ganas la blasfemia VEIL (1 uso/misión).",
-      "III: Humanos olvidan tu presencia si no te ven por 77 segundos."
+    strictures: [
+      "You cannot draw attention to yourself.",
+      "You always roll 0D on setup actions."
     ],
-    highBlasphemy: "VEIL: Borra memorias masivas. Consume todos los Psyche Bursts."
+    bondAbilities: [
+      "0: Once a mission, you can re-roll any action taken in stealth or to avoid notice, taking the second result as final.",
+      "I: Gain the Veil blasphemy. You can use it once a mission.",
+      "II: Mundane humans always forget you were there if you are out of sight for 77 seconds or more. You cannot turn this ability off.",
+      "III: You can use Veil to erase memory for longer periods."
+    ],
+    highBlasphemy: "VEIL: Erase memories on a massive scale."
   },
+
   "FORTITUDE": {
     titulo: "THE DISASTER",
     color: "#d32f2f",
-    strictures: ["No puedes dejar pasar la oportunidad de pelear.", "Tira 0D cuando eliges hablar en lugar de actuar."],
-    bondAbilities: [
-      "I: Nunca tiras 0D para infligir daño.",
-      "II: Daño infligido es fatal para humanos.",
-      "III: Ganas la blasfemia STRENGTH. Puedes usarla dos veces (la segunda te mata)."
+    strictures: [
+      "You cannot pass up an opportunity to fight.",
+      "You always roll 0D when choosing to talk instead of acting."
     ],
-    highBlasphemy: "STRENGTH: Capacidades físicas iguales a CAT. Consume todos los Psyche Bursts."
+    bondAbilities: [
+      "0: You never roll 0D for inflicting harm or violence (always roll at least 1D).",
+      "I: Any amount of harm you inflict is instantly fatal to humans.",
+      "II: You gain the Strength blasphemy. You can use it safely once a hunt. If you use it a second time, when the scene ends, you rip apart from the inside and suffer instant death.",
+      "III: You can safely use Strength a second time."
+    ],
+    highBlasphemy: "STRENGTH: Gain physical abilities equal to your CAT."
   },
+
   "CHARITY": {
     titulo: "THE TWINS",
     color: "#673ab7",
-    strictures: ["No puedes participar en actos inmodestos."],
-    bondAbilities: [
-      "I: Telepatía con exorcistas con contacto piel a piel.",
-      "II: Ganas la blasfemia ENTWINE.",
-      "III: Puedes usar una habilidad de agenda de otro aliado."
+    strictures: [
+      "You cannot participate in indecent acts."
     ],
-    highBlasphemy: "ENTWINE: Comparte mente y cuerpo con otro exorcista. Consume todos los Psyche Bursts."
+    bondAbilities: [
+      "0: You can engage in telepathy with any single exorcist you have skin-to-skin contact with.",
+      "I: Gain the Entwine blasphemy.",
+      "II: At the start of a mission, you can pick an agenda ability from any other party member. For the rest of the mission, you can use this agenda ability as your own.",
+      "III: Powers that target ‘self’ can now target any exorcist you are Entwined with."
+    ],
+    highBlasphemy: "ENTWINE: Share your mind and body with another exorcist."
   },
+
   "PATIENCE": {
     titulo: "THE CYNIC",
-    color: "#00ff66", // Verde brillante, característico del arte de Patience
-    strictures: ["Nunca pierdas la calma, mantén la cabeza fría.", "Tira 0D cuando te tomes algo en serio."],
-    bondAbilities: [
-      "I: Una vez por escena, puedes reemplazar cualquier habilidad que tengas en 0 puntos con PSYCHE (sufres 1 SIN, y si la acción no era arriesgada, ahora lo es).",
-      "II: Ganas la blasfemia TOME. Puedes crear un grabado una vez por misión.",
-      "III: Puedes crear dos grabados para tu tomo por misión."
+    color: "#00ff66",
+    strictures: [
+      "Never lose your cool; keep a level head.",
+      "Always roll 0D whenever you take something seriously."
     ],
-    highBlasphemy: "TOME: Invoca un artefacto psíquico para almacenar habilidades (Engravings). Consume 3 ranuras de grabado si intentas grabar una Blasfemia Alta."
+    bondAbilities: [
+      "0: Once a scene, you may replace any skill you have 0 points in with PSYCHE. If you do so, suffer 1 sin, and if the action wasn't risky before, it is now.",
+      "I: Gain the Tome blasphemy. You can create an engraving for it once a mission.",
+      "II: You can create two engravings for your Tome per mission.",
+      "III: When you enter sin overflow, you are able to use any engraving on your Tome once more, regardless if they have been chosen for this hunt or have already been used once."
+    ],
+    highBlasphemy: "TOME: Summon a psychic artifact capable of storing abilities through Engravings."
   }
+};
 
+  // ============================================================================
+// 9. QUIRKS (MODIFICADORES DE BLASFEMIAS)
+// ============================================================================
+export const quirksData = {
+  "TENSION": [
+    {
+      titulo: "LEAD SOUL",
+      reemplaza: "Iron Soul",
+      descripcion: "Your body is suffused with tension fields that make you extremely dense, heavy, and tough.[cite: 6] Your weight is tripled and only forces 2 categories higher than your current category can move you against your will.[cite: 6] Your unarmed strikes count as service weapons (and can be upgraded).[cite: 6] In addition, you can only take a maximum of 1 stress from falling or impacts from vehicles or objects, no matter the category.[cite: 6] In return, actions that require you to move quickly are hard for you by default.[cite: 6]"
+    },
+    {
+      titulo: "STEEL SOUL",
+      reemplaza: "Iron Soul",
+      descripcion: "You specialize in projecting tension fields over bladed weapons.[cite: 6] You gain the Severance power for free (even past the cap of 5 powers).[cite: 6] You always use it at +1 CAT.[cite: 6] However, you can only use it while wielding a bladed weapon in one or both hands.[cite: 6] Additionally, you can project a psychic cutting force at short range by rolling PSYCHE.[cite: 6] This doesn't cost a psyche burst but doesn't have enough force to significantly harm someone - enough to sever a strap, cord, or cause minor cuts.[cite: 6]"
+    },
+    {
+      titulo: "SILVER SOUL",
+      reemplaza: "Iron Soul",
+      descripcion: "Your body is infused with psychic fields that are stronger when you follow your convictions, and weaker when you don't.[cite: 6] When you end a conflict scene, you automatically erase 1 stress if you followed any agenda item in that scene.[cite: 6] If you didn't follow any, gain 2 nonlethal stress instead.[cite: 6]"
+    }
+  ],
+  "FLUX": [
+    {
+      titulo: "CLOCK STOPPER",
+      reemplaza: "Steal Time",
+      descripcion: "You can use the Stop power without spending any psyche bursts, lasting a full minute, and it does not cause temporal instability.[cite: 6] Using the power this way 'steals time' from your future lifespan and supernaturally ages you.[cite: 6] Draw an actual clock on your sheet, starting at 12:00 noon, then advance time by 1d3 hours.[cite: 6] Also advance the clock by 1 hour if you suffer sin overflow, or you may advance it any time you would gain temporal instability (1 hour for 1 temporal instability).[cite: 6] This clock cannot be affected in any other way.[cite: 6] Each hour from 12-5pm ages you 1d3 years.[cite: 6] Each hour from 6-9 ages you around 1d6+2 years, and each hour from 10-12 ages you around 2d6+8.[cite: 6] This has no effect on your abilities.[cite: 6] At midnight, you die of old age (this cannot be ignored).[cite: 6] Once a hunt, without spending a psyche burst, you may cause a temporal fracture when undertaking any course of action.[cite: 6] This fracture ends when an action roll is made, when you would die or suffer sin overflow, or after exactly 777 seconds have expired in the fiction.[cite: 6] This activity takes place in an alternate timeline, in which everything is otherwise exactly the same.[cite: 6] When the fracture expires, you revert to the main timeline, undoing all outcomes, resources spent, harm taken, or consequences, but keeping any knowledge or memory from the alternate timeline.[cite: 6] You or an ally may take +1D on the next roll that takes advantage of this information.[cite: 6] Then play forward as normal.[cite: 6]"
+    }
+  ],
+  "ARDENCE": [
+    {
+      titulo: "VOID FURNACE",
+      reemplaza: "Inner Furnace",
+      descripcion: "Your powers focus on the cold at the end of the universe, the fathomless emptiness of entropy.[cite: 6] Pallor: You are always cold to the touch and can't be warmed up.[cite: 6] You can't suffer negative effects or harm due to cold weather or temperature (even extreme cold), but you still feel it.[cite: 6] You subtract 1 from all your resting rolls if the area where you are resting isn't warm.[cite: 6] Void Affinity: No power you take can ever produce heat.[cite: 6] Rise from Abyss: Your powers from this blasphemy increase in potency increase the closer you are to death.[cite: 6] They gain +1 CAT in all capabilities if you have an injury, a further +1 CAT if you have two or more, and a further +1 CAT if another exorcist has died this mission.[cite: 6] Collapse: If you die, your body snap freezes and begins collapsing into a non-space.[cite: 6] Touching it without protection can inflict incredible harm from the cold (around 3-4 stress).[cite: 6] It will require special removal by CAIN, therefore it cannot be recovered by your compatriots.[cite: 6] Replace Fury with BLACK MATTER (Instant Long): You instantly disperse heat in an area, creating a killing flash freeze at a location in range with a blast area up to CAT.[cite: 6] This inflicts harm on anything living in the area and instantly freezes liquids and environments, causing damage.[cite: 6] Roll PSYCHE for its effects, and only spend a psyche burst on success.[cite: 6] When you use this power, you may inflict 1 nonlethal but irreducible stress on yourself to gain +1D on the roll as your body partly freezes over.[cite: 6] If you do, increase the nonlethal stress suffered the next time you use this power by +1.[cite: 6] This effect stacks but resets when you rest.[cite: 6] Replace Sabre with NIHIL (Instant, Melee): By placing your palms outwards, you release a terrifying annihilative force at hand's reach affecting a base 1/2 CAT area immediately adjacent to you.[cite: 6] Roll PSYCHE for its effects, and only spend a psyche burst on success.[cite: 6] This force is tremendous but slow, giving it the following: It gains +2D when rolling to blast through immobile targets (living or nonliving), walls, constructions, or inanimate objects.[cite: 6] Unless you are set up by another exorcist, using this power when a roll is risky is always hard.[cite: 6]"
+    }
+  ],
+  "TONGUE": [
+    {
+      titulo: "TABOO",
+      reemplaza: "The Word",
+      descripcion: "Certain words are banned for you.[cite: 6] When you, the character or the player, speak those words (even inadvertently) in any voice louder than a whisper, resolve any powers triggered by your speech, then it inflicts a supernatural destructive shockwave on everything other than you in a CAT+1 area centered on you (roll PSYCHE for effects, including harm, etc), and temporarily deafens everyone in that area.[cite: 6] Your voice is blown out and your character is unable to speak or use powers from any blasphemy until you rest.[cite: 6] Banned words: Sin, Cain, the name of any blasphemies or blasphemy powers, including your own, the name of a sin type (ogre, lord, etc).[cite: 6]"
+    }
+  ],
+  "VECTOR": [
+    {
+      titulo: "AXIS",
+      reemplaza: "Brake",
+      descripcion: "Your powers rely on rotational velocity.[cite: 6] Inscribe Axis: The Fling and Current powers from this blasphemy moving things either clockwise or counter clockwise around you or a point you choose in hand's reach, instead of in a straight line.[cite: 6] The range of these abilities instead becomes the radius of this circular path.[cite: 6] Holy Chakra: You may roll 1d6 when an object or projectile equal or lower than your CAT would impact you.[cite: 6] If you roll a 4+, it instead orbits harmlessly around you and away from you, missing you and inflicting a max of 1 stress.[cite: 6] If successful, lose the use of this passive until you rest.[cite: 6]"
+    },
+    {
+      titulo: "RAIL",
+      reemplaza: "Brake",
+      descripcion: "When moving, you automatically increase your own velocity.[cite: 6] All your own movement (not movement granted to others), is +1 CAT higher, including movement without your powers.[cite: 6] You can 'skate' on a small bubble of vectorized air underneath your feet, allowing you to move across water or slippery surfaces.[cite: 6] However, none of your powers work if you are unable to move while using them.[cite: 6]"
+    }
+  ],
+  "GATE": [
+    {
+      titulo: "STROLL",
+      reemplaza: "Pocket",
+      descripcion: "Once a scene, without spending a psyche burst, you can attempt to teleport yourself to a point in short distance you can see (even just partly) with enough space for you to arrive by rolling 1d6.[cite: 6] On a 3+, you are successful.[cite: 6] On a 1-2, you teleport anyway to a point in range, but the Admin tells you where you end up.[cite: 6]"
+    },
+    {
+      titulo: "RUMMAGE",
+      reemplaza: "Pocket",
+      descripcion: "Once a scene, you can spend 1 kp to pull a random item out of a space that an item could be stored (clothing, suit pocket, in a desk drawer, etc).[cite: 6] This only works if you are not looking while you're pulling the item out.[cite: 6] The item that comes out may not necessarily logically fit the space, but comes out anyway.[cite: 6] Roll 1d6, then the Admin picks something from the rolled list.[cite: 6]"
+    }
+  ],
+  "SMOTHER": [
+    {
+      titulo: "DIGIT",
+      reemplaza: "Absentia",
+      descripcion: "You can instantly (and cleanly) lose a finger to gain +1D and +1 CAT to any power when you use it.[cite: 6] It disappears as if it had been cut off a long time ago.[cite: 6] Roll 1d6 (2-3: left hand, 4-5 right hand).[cite: 6] If you run out of fingers on one hand, you automatically lose fingers on the other.[cite: 6] If you roll a 1, you lose another finger and roll again (this can keep going!).[cite: 6] If you roll a 6, you can choose which hand you lose a finger on.[cite: 6] Gain -1D on any rolls that would require using the affected hand until the next hunt, when you have time to adjust to the disability.[cite: 6] If you have no fingers left, you lose your head instead and suffer (gruesome) instant death, which cannot be ignored.[cite: 6]"
+    },
+    {
+      titulo: "BAN",
+      reemplaza: "Absentia",
+      descripcion: "Gain the Abstract power from this Blasphemy for free (even the limit of 5 powers).[cite: 6] You can now use it once a hunt to affect a single human or exorcist, leaving them an unrecognizable blur and preventing them from taking action.[cite: 6] They recover if taking harm or if the scene passes.[cite: 6] Roll PSYCHE for effects and only spend a psyche burst on success.[cite: 6] Take or grant +1D on the next action taking advantage of this as normal.[cite: 6]"
+    }
+  ],
+  "TRACK": [
+    {
+      titulo: "CATCH VIBE",
+      reemplaza: "Adds to existing passive",
+      descripcion: "Your starting playlist is smaller (4 tracks).[cite: 6] However, you can add or swap in and out any (real life) music track played during the session by you, your GM, or any of the players into your active playlist for the remainder of the hunt, or any music track played diagetically (in the game).[cite: 6] This could push it up to 10 tracks.[cite: 6]"
+    }
+  ],
+  "EDIT": [
+    {
+      titulo: "ALTER",
+      reemplaza: "Mimic",
+      descripcion: "When you rest or go to sleep, you disappear and are replaced by a different version of yourself with similar memories.[cite: 6] These versions of yourself rotate in from another reality where this power activated.[cite: 6] Your appearance changes as if you used the Mimic passive.[cite: 6] Choose one: You are holding something small but useful (a tool, a weapon, a key, a map).[cite: 6] You have faint memories of a piece of information pertinent to the current investigation.[cite: 6] Ask the GM a yes or no question about the current hunt and get a truthful answer.[cite: 6] You are slightly less stressed (-1 stress) than your current version.[cite: 6]"
+    },
+    {
+      titulo: "SCENERY",
+      reemplaza: "Mimic",
+      descripcion: "Once a scene, when using any power from this blasphemy, if you can pull from a work of art nearby, it does not cost a psyche burst.[cite: 6] The same work of art does not work twice in the same hunt, and the quality of the end result is dependent on the quality of the artwork.[cite: 6]"
+    }
+  ],
+  "WHISPER": [
+    {
+      titulo: "THE FUTURE RULES!",
+      reemplaza: "Adds to Shadow",
+      descripcion: "You cannot die, except from causes which aren't ignorable.[cite: 6] If you would die, you miraculously survive in an improbable way, pass out, and come to consciousness at the start of the next scene with 1 remaining injury and half your stress full.[cite: 6] However, roll 1d6 at the end of each mission you complete.[cite: 6] On a 1, foreboding doom sets in, and you become certain that the next mission is the one you die on.[cite: 6] Increase the range of this number by +1 for each mission it doesn't trigger (so the next time would be on a roll of 1-2).[cite: 6] While you are affected by foreboding doom, you lose your ability to ignore death and suffer instant death instead any time you suffer an injury.[cite: 6] You can defy this fate as normal.[cite: 6]"
+    }
+  ],
+  "BIND": [
+    {
+      titulo: "WRETCHED HOST",
+      reemplaza: "Sin Binding",
+      descripcion: "You don't have a bound sin.[cite: 6] Instead, you are a former type II sin host, where the sin is fused to your flesh and is part of you.[cite: 6] You gain the Surrender blasphemy power for free, it loses the charm tag, and its effects can stack up to three times on you.[cite: 6] Instead of costing Psyche burst, it always costs 1 sin to activate.[cite: 6] All powers that would apply to your sin instead apply to you, and physically transform you.[cite: 6]"
+    },
+    {
+      titulo: "SIN STRIKE",
+      reemplaza: "Complements Base Abilities",
+      descripcion: "Instant, Short. You can command an active sin to attack by spending a psyche burst as long as both your sin and its target are in range, and you can communicate with it.[cite: 6] Roll PSYCHE for its effects.[cite: 6] The attack has supernatural potency.[cite: 6]"
+    },
+    {
+      titulo: "SIN EVOLVE",
+      reemplaza: "Complements Base Abilities",
+      descripcion: "Your bound sins increase in ability as you gain category.[cite: 6] CAT 2+: Your sins gain the ability to speak and develop a humanlike intelligence.[cite: 6] Only psychically sensitive people can hear them.[cite: 6] CAT 3+: Your sins can take on a humanlike form, or take on a larger animal-like form, or switch between these forms.[cite: 6] Both forms are still only visible to exorcists and other sins, and are purely aesthetic.[cite: 6] CAT 4+: Your bound sins can appear visible and audible to humans.[cite: 6] Graceless humans typically find this traumatic (roll PSYCHE for any effects).[cite: 6] CAT 5+: You can have two active sins out at once.[cite: 6] Any action you take with them must apply to one or the other.[cite: 6] Failing to absorb stress for an action taken by a sin banishes both of them.[cite: 6]"
+    },
+    {
+      titulo: "MENAGERIE",
+      reemplaza: "Complements Base Abilities",
+      descripcion: "When you defeat a sin during a hunt, you may bind it as a new bound sin during a rest.[cite: 6] This applies even for minor sins or foes with the type 'sin', such as Traces.[cite: 6] Doing so typically requires approval from the Temerity Office of Stability (which can sometimes be waived).[cite: 6] A captive sin is mechanically identical to your original bound sin but may differ in aesthetics and personality.[cite: 6] You can swap your active bound sin in and out, including your original bound sin, and keep up to six.[cite: 6] Inactive sins retract into a dormant state inside your sin seed.[cite: 6]"
+    }
+  ],
+  "WIRE": [
+    {
+      titulo: "WORM",
+      reemplaza: "Main Artery",
+      descripcion: "You can produce light reading material (novels, magazines, etc) at will, without costing KP, though it dissolves after a few minutes of losing contact with your body.[cite: 6] In addition, all wire powers apply to books instead of computers or phones and can be used with books.[cite: 6] When you'd produce a computer terminal with Terminal or Deck, you instead produce an appropriate book (almanac, history book, encyclopedia, comic book, etc), including from people's bodies.[cite: 6] Surge works with books (you must have read or at least be familiar with the destination book), and Disk turns your target into a book.[cite: 6] Call creates a duplicate journal on both you and your target if the target picks up.[cite: 6] Writing in the journal causes the writing to supernaturally and instantly appear on the duplicate, regardless of distance.[cite: 6]"
+    }
+  ],
+  "PALACE": [
+    {
+      titulo: "RECLUSE",
+      reemplaza: "Sanctum",
+      descripcion: "Only you can enter your palace (with the exception of the bar power, and psychic doubles, such as from parlor).[cite: 6] It grants no resting benefits, but otherwise functions as the normal Sanctum power.[cite: 6] In addition, you can enter it any time you like by concentrating for a few moments.[cite: 6] When you enter your palace, you physically disappear and are replaced by a palace port, which is a small reflective object.[cite: 6] Historically, these have been things like gemstones, mirrors, or basins of water, but in modern times have sometimes become things like phone screens, laptops, or portable video game consoles.[cite: 6] Outside observers, including mundane humans can see and talk to you inside your palace, though your voice and apperance may seem distant or distorted.[cite: 6] While inside your palace, you can use powers from this blasphemy normally to affect the outside world.[cite: 6] You remain in the palace until you voluntarily leave.[cite: 6] If the object is damaged, you are shunted out, take stress as if you were targeted by that damage, and you cannot re-enter until you rest.[cite: 6] The port can be supernaturally repaired during a rest at no cost.[cite: 6]"
+    },
+    {
+      titulo: "MANIFOLD",
+      reemplaza: "Sanctum",
+      descripcion: "Your palace functions as the normal Sanctum power, except: Once a hunt, when you open any door or cross any threshold, you can instead open a door to a single room of your choice in your palace, physically manifesting it.[cite: 6] Doing so does not require spending a PSYCHE burst.[cite: 6] Opening any door out of this room opens and connects to a random door nearby, determined by the GM.[cite: 6] The space inside your palace could be larger than is physically possible from the outside.[cite: 6] When you use any palace power, including its passive, you must physically manifest the corresponding part of your palace as part of that power, as prior, though you can do this any number of times.[cite: 6] If you don't have a door on hand to do this with, you can't activate the power, though any door will qualify (car doors, microwave or fridge doors, etc).[cite: 6] Other beings can enter your manifested palace rooms, even those hostile to you.[cite: 6] The rooms stops existing when you are no longer physically inside or are outside and let go of the door handle, and push out anyone or anything from the outside reality when they collapse back into their original form.[cite: 6]"
+    }
+  ],
+  "JAUNT": [
+    {
+      titulo: "HOLLOW",
+      reemplaza: "Ghostwire",
+      descripcion: "You specialize in the incorporeal remnants of psyche.[cite: 6] You can use the Geist blasphemy power without spending a psyche burst, once between rests.[cite: 6] If you have only one passenger from the Passenger power, they can now use psychic powers using your body, and you can use powers normally.[cite: 6] When they use a power, you take any effects or consequences as if you used the power, though they spend any resources (sin, bursts, etc).[cite: 6] These powers immediately end if your passenger exits.[cite: 6]"
+    },
+    {
+      titulo: "CORPUS",
+      reemplaza: "Ghostwire",
+      descripcion: "You specialize in the bodies of the recently deceased.[cite: 6] Once a scene, when you touch a corpse, you can tell exactly how long ago it died, and get brief visions of its death, granting you +1D when next you act on the answers in the same scene.[cite: 6] Additionally, you can use the possession power on corpses without spending a psyche burst, and you can use the desecrate power on living, but unconscious humans.[cite: 6]"
+    },
+    {
+      titulo: "SILVER SIGHT",
+      reemplaza: "Ghostwire",
+      descripcion: "You are completely blind, but permanently benefit from the Threads power from this blasphemy and gain it for free.[cite: 6] It can overlap with other powers.[cite: 6] Since you are used to seeing this way, actions against living things are not hard for you, but other actions that require sight are.[cite: 6] If you participate in teamwork or gain setup, you can ignore this restriction in addition to the normal benefits of teamwork or setup.[cite: 6] In addition, your extreme sensitivity to grace lets you immediately sense (with some imprecision) if anyone in a CAT area centered on you has any psychic sensitivity, and how much, or if there are any supernatural beings in a similar area, how close they are, and how strong they are.[cite: 6]"
+    }
+  ],
+  "SYMPATHY": [
+    {
+      titulo: "LOCUS",
+      reemplaza: "Resonance",
+      descripcion: "You specialize in a particular object, but have aversion to others.[cite: 6] Choose an object on the list of resonances.[cite: 6] You are automatically resonant with that object, but find activities that involve any of the other objects on that list when you are touching, wearing, or in hand's reach of those objects.[cite: 6] You can swap this focus around at the start of each hunt, or when you rest.[cite: 6] Actions are also hard by default.[cite: 6]"
+    }
+  ],
+  "MOTHER": [
+    {
+      titulo: "MOTHER'S LOVE",
+      reemplaza: "Mother's Embrace",
+      descripcion: "Your strain of mother is less detectable, and you look more human.[cite: 6] Twice a hunt, you may listen to the whispers of Mother (ask the GM what She is saying) when using a blasphemy from this power.[cite: 6] If you follow her advice or direction, you may use that power without spending a psyche burst, it gains +1D on any PSYCHE rolls, +1 CAT, and all sin costs from that power are reduced to 1 for its duration.[cite: 6] However, using the power becomes risky if it wasn't already, and the risk die becomes a '1' automatically.[cite: 6]"
+    }
+  ]
 };
