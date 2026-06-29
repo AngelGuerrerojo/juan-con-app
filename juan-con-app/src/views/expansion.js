@@ -1,9 +1,9 @@
 // src/views/expansion.js
 import { navegar } from '../main.js';
-import { expansionKits } from '../utils/cainData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import { mostrarAlerta } from '../utils/alerts.js';
 import imgExpansion from '../assets/expansion.jpeg';
+import { expansionKits, queenbeeKits } from '../utils/cainData.js';
 
 export function renderExpansion() {
   const container = document.createElement('div');
@@ -31,11 +31,6 @@ export function renderExpansion() {
       background: rgba(20, 20, 25, 0.8);
       border: 1px solid #333;
       border-left: 5px solid #fff;
-
-    .expansion-card {
-      background: rgba(20, 20, 25, 0.8);
-      border: 1px solid #333;
-      border-left: 5px solid #fff;
       border-radius: 2px;
       transition: all 0.2s ease;
       position: relative;
@@ -55,6 +50,29 @@ export function renderExpansion() {
     .expansion-card.red-market:hover {
       box-shadow: 4px 4px 0px rgba(255, 23, 68, 0.2);
     }
+    .queenbee-section {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 4px solid #ffd54f;
+    }
+    .queenbee-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      letter-spacing: 2px;
+      color: #ffd54f;
+      margin: 0 0 1rem;
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+    .expansion-card.queenbee-exclusive {
+      border: 1px solid rgba(255, 213, 79, 0.7);
+      border-left: 5px solid #ffd54f;
+      background: rgba(45, 35, 8, 0.86);
+    }
+    .expansion-card.queenbee-exclusive:hover {
+      border-left-color: #ffeb3b;
+      box-shadow: 4px 4px 0px rgba(255, 213, 79, 0.2);
+    }
     .cost-badge {
       background: #fff;
       color: #000;
@@ -71,6 +89,10 @@ export function renderExpansion() {
       background: #ff1744;
       color: #fff;
     }
+    .queenbee-exclusive .cost-badge {
+      background: #ffd54f;
+      color: #111;
+    }
     .watermark {
       position: absolute;
       right: -10px;
@@ -81,6 +103,9 @@ export function renderExpansion() {
       z-index: 0;
       pointer-events: none;
     }
+    .queenbee-exclusive .watermark {
+      color: rgba(255, 213, 79, 0.07);
+    }
     .btn-comprar:hover {
       background: #fff !important;
       color: #000 !important;
@@ -89,8 +114,57 @@ export function renderExpansion() {
       background: #ff1744 !important;
       color: #fff !important;
     }
+    .queenbee-exclusive .btn-comprar:hover {
+      background: #ffd54f !important;
+      color: #111 !important;
+    }
   `;
   container.appendChild(style);
+
+  const renderKitCards = (kits, variant = "default") => {
+    return Object.entries(kits).map(([key, kit]) => {
+      const isQueenbee = variant === "queenbee";
+      const isRedMarket = !isQueenbee && key.startsWith("NA_");
+      const cardClass = isQueenbee
+        ? "expansion-card queenbee-exclusive"
+        : isRedMarket
+          ? "expansion-card red-market"
+          : "expansion-card";
+      const titleColor = isQueenbee ? "#ffd54f" : isRedMarket ? "#ff1744" : "#fff";
+      const mutedColor = isQueenbee ? "rgba(255, 224, 130, 0.82)" : "#888";
+      const watermarkText = isQueenbee ? "QUEENBEE" : isRedMarket ? "LEBA" : "CASTLE";
+      const tagsHtml = kit.tags && kit.tags.length > 0
+        ? `<div style="font-style: italic; color: ${mutedColor}; font-family: 'Space Mono', monospace; font-size: 0.75rem; margin-bottom: 8px;">${kit.tags.join(', ')}</div>`
+        : '<div style="margin-bottom: 8px;"></div>';
+      const codeHtml = kit.codigo !== "N/A" ? `<span style="color:${mutedColor};">${kit.codigo},</span> ` : "";
+      const isDisabled = !pjActivo ? "disabled" : "";
+
+      return `
+        <div class="col-md-6">
+          <div class="${cardClass} p-3 h-100">
+            <div class="watermark">${watermarkText}</div>
+            <div class="position-relative z-1 d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h4 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1px; color: ${titleColor}; margin:0;">
+                  ${codeHtml}${kit.titulo}
+                </h4>
+                <div class="cost-badge shadow-sm" title="Costo en SCRIP">
+                  ${kit.costo}
+                </div>
+              </div>
+              ${tagsHtml}
+              <p style="font-family: 'Space Mono', monospace; font-size: 0.85rem; color: #ccc; line-height: 1.5; margin-bottom: 15px; flex-grow: 1;">
+                ${kit.descripcion}
+              </p>
+              <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-id="${key}" ${isDisabled} style="background: transparent; color: ${titleColor}; border: 1px solid ${titleColor}; font-family: 'Space Mono', monospace;">
+                [ ADQUIRIR ITEM ]
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
 
   let html = `
     <div class="container mt-4" style="max-width: 1100px;">
@@ -168,6 +242,20 @@ export function renderExpansion() {
 
   html += `
       </div>
+  `;
+
+  if (Object.keys(queenbeeKits).length > 0) {
+    html += `
+      <section class="queenbee-section position-relative z-1">
+        <h2 class="queenbee-title">USO EXCLUSIVO PARA QUEENBEE</h2>
+        <div class="row g-4">
+          ${renderKitCards(queenbeeKits, "queenbee")}
+        </div>
+      </section>
+    `;
+  }
+
+  html += `
     </div>
   `;
 
@@ -188,8 +276,12 @@ export function renderExpansion() {
         return;
       }
 
-      const itemId = e.target.getAttribute('data-id');
-      const item = expansionKits[itemId];
+      const itemId = e.currentTarget.getAttribute('data-id');
+      const item = expansionKits[itemId] || queenbeeKits[itemId];
+      if (!item) {
+        mostrarAlerta("ERROR", "No se encontro el item seleccionado.", "error");
+        return;
+      }
       let currentScrip = parseInt(state.personajeData.equipo.scrip) || 0;
 
       if (currentScrip < item.costo) {

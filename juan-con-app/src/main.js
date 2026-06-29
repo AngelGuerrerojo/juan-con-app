@@ -6,6 +6,7 @@ import { renderTienda } from './views/tienda.js';
 import { renderExpansion } from './views/expansion.js';
 import { renderBoundWeapons } from './views/boundWeapons.js';
 import { renderCursedItems } from './views/cursedItems.js';
+import { initRandomEasterEgg, cleanupRandomEasterEgg } from './easterEgg.js';
 
 const app = document.getElementById('app');
 
@@ -54,4 +55,9 @@ export function navegar(vista) {
 
 document.addEventListener('DOMContentLoaded', () => {
   navegar('menu');
+  initRandomEasterEgg();
+});
+
+window.addEventListener('beforeunload', () => {
+  cleanupRandomEasterEgg();
 });

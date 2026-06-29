@@ -6,6 +6,9 @@ export const state = {
 
 export function setPersonajeActivo(id, data) {
   state.personajeActivoId = id;
+  if (data && id !== null && id !== undefined) {
+    data.id = id;
+  }
   state.personajeData = data;
 }
 

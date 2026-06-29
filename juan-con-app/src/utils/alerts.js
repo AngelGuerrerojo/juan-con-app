@@ -1,116 +1,166 @@
 // src/utils/alerts.js
 
-export function mostrarAlerta(titulo, mensaje, tipo = 'normal') {
-  // Crear el fondo oscuro con desenfoque
-  const overlay = document.createElement('div');
-  overlay.style.position = 'fixed';
-  overlay.style.top = '0';
-  overlay.style.left = '0';
-  overlay.style.width = '100%';
-  overlay.style.height = '100%';
-  overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
-  overlay.style.backdropFilter = 'blur(5px)';
-  overlay.style.display = 'flex';
-  overlay.style.justifyContent = 'center';
-  overlay.style.alignItems = 'center';
-  overlay.style.zIndex = '9999';
-  overlay.style.opacity = '0';
-  overlay.style.transition = 'opacity 0.3s ease';
+// Variable global para controlar los tiempos y evitar que se pisen entre sí
+let modalClearTimeoutId = null; 
 
-  // Configurar colores según el tipo de alerta (error o éxito)
-  const colorBorde = tipo === 'error' ? '#ff1744' : '#ec407a';
-  const colorTitulo = tipo === 'error' ? '#ff8a80' : '#f8bbd0';
+// Función interna para crear la capa oscura de fondo
+function createModalOverlay() {
+  let overlay = document.getElementById('cain-custom-modal');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'cain-custom-modal';
+    overlay.style.cssText = `
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    `;
+    document.body.appendChild(overlay);
+  }
+  return overlay;
+}
 
-  // Crear la caja del modal
-  const modal = document.createElement('div');
-  modal.style.background = 'linear-gradient(to bottom, #4a148c, #120024)';
-  modal.style.border = `2px solid ${colorBorde}`;
-  modal.style.borderRadius = '15px';
-  modal.style.padding = '0';
-  modal.style.width = '90%';
-  modal.style.maxWidth = '450px';
-  modal.style.boxShadow = `0 0 30px rgba(${tipo === 'error' ? '255, 23, 68' : '236, 64, 122'}, 0.5)`;
-  modal.style.transform = 'translateY(-50px) scale(0.9)';
-  modal.style.transition = 'all 0.3s ease';
-  modal.style.overflow = 'hidden';
-  modal.style.textAlign = 'center';
+// Genera los colores dependiendo de si es un mensaje normal o un error
+function getTheme(tipo) {
+  if (tipo === 'error') {
+    return { bg: '#ff3333', prefix: 'WARNING' }; // Rojo intenso para errores/borrar
+  }
+  return { bg: '#4fc3f7', prefix: 'FACT' };    // Azul claro para info/guardado
+}
 
-  // Cabecera del modal
-  const header = document.createElement('div');
-  header.style.background = `linear-gradient(to right, #9c27b0, ${tipo === 'error' ? '#d50000' : '#6a1b9a'})`;
-  header.style.padding = '15px 20px';
-  header.style.borderBottom = `2px solid ${colorBorde}`;
-  
-  const title = document.createElement('h3');
-  title.textContent = titulo;
-  title.style.color = colorTitulo;
-  title.style.margin = '0';
-  title.style.fontFamily = "'Anton', sans-serif";
-  title.style.letterSpacing = '1px';
-  title.style.textShadow = '2px 2px 0 #000';
-  header.appendChild(title);
+// 1. ALERTA SIMPLE (Solo botón "Entendido")
+export function mostrarAlerta(titulo, mensaje, tipo = 'info') {
+  return new Promise((resolve) => {
+    // Si había un temporizador de borrado pendiente, lo cancelamos
+    if (modalClearTimeoutId) clearTimeout(modalClearTimeoutId);
 
-  // Cuerpo del modal
-  const body = document.createElement('div');
-  body.style.padding = '25px 20px';
-  body.style.color = '#fff';
-  body.style.fontFamily = "'Montserrat', sans-serif";
-  body.style.fontSize = '1.1rem';
-  body.textContent = mensaje;
+    const overlay = createModalOverlay();
+    const theme = getTheme(tipo);
+    const rotacion = Math.random() > 0.5 ? '-2deg' : '2deg';
 
-  // Pie y botón
-  const footer = document.createElement('div');
-  footer.style.padding = '15px 20px';
-  footer.style.borderTop = '1px solid #9c27b0';
-  
-  const btn = document.createElement('button');
-  btn.textContent = 'ENTENDIDO';
-  btn.style.background = `linear-gradient(to bottom, ${colorBorde}, #9c27b0)`;
-  btn.style.border = `2px solid ${colorTitulo}`;
-  btn.style.color = colorTitulo;
-  btn.style.fontFamily = "'Bebas Neue', sans-serif";
-  btn.style.fontSize = '1.2rem';
-  btn.style.letterSpacing = '1px';
-  btn.style.padding = '8px 25px';
-  btn.style.borderRadius = '20px';
-  btn.style.cursor = 'pointer';
-  btn.style.textShadow = '1px 1px 0 #000';
-  
-  // Efectos hover del botón
-  btn.addEventListener('mouseenter', () => {
-    btn.style.transform = 'scale(1.05)';
-    btn.style.boxShadow = `0 0 15px ${colorTitulo}`;
-  });
-  btn.addEventListener('mouseleave', () => {
-    btn.style.transform = 'scale(1)';
-    btn.style.boxShadow = 'none';
-  });
+    overlay.innerHTML = `
+      <div style="position: relative; background-color: ${theme.bg}; background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px); border: 2px solid #000; box-shadow: 10px 10px 0px rgba(0,0,0,0.9); width: 450px; max-width: 90%; padding: 35px 25px 25px 25px; transform: rotate(${rotacion}) scale(0.9); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);" id="cain-modal-box">
+        
+        <!-- CINTA ADHESIVA -->
+        <div style="position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 110px; height: 35px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 2px 4px rgba(0,0,0,0.2); backdrop-filter: blur(3px); z-index: 10;"></div>
+        
+        <!-- HEADER -->
+        <div style="font-family: 'Space Mono', monospace; font-size: 0.85rem; font-weight: 900; color: #111; border-bottom: 2px solid #111; padding-bottom: 5px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">
+          ${theme.prefix} // ${titulo}
+        </div>
+        
+        <!-- BODY -->
+        <div style="font-family: 'Space Mono', monospace; font-size: 1.15rem; font-weight: 900; color: #000; text-transform: uppercase; line-height: 1.4; text-shadow: 1px 1px 0px rgba(255,255,255,0.3);">
+          ${mensaje}
+        </div>
+        
+        <!-- FOOTER / BOTÓN -->
+        <div style="margin-top: 25px; display: flex; justify-content: flex-end;">
+          <button id="cain-modal-ok" style="background: #111; color: ${theme.bg}; border: 2px solid #111; padding: 6px 20px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; box-shadow: 4px 4px 0px rgba(0,0,0,0.6); transition: 0.1s;">
+            [ ENTENDIDO ]
+          </button>
+        </div>
+      </div>
+    `;
 
-  // Lógica para cerrar con animación
-  const cerrarModal = () => {
-    overlay.style.opacity = '0';
-    modal.style.transform = 'translateY(-50px) scale(0.9)';
-    setTimeout(() => {
-      if (document.body.contains(overlay)) {
-        document.body.removeChild(overlay);
-      }
-    }, 300);
-  };
-  
-  btn.addEventListener('click', cerrarModal);
-
-  // Ensamblar
-  footer.appendChild(btn);
-  modal.appendChild(header);
-  modal.appendChild(body);
-  modal.appendChild(footer);
-  overlay.appendChild(modal);
-  
-  document.body.appendChild(overlay);
-
-  // Activar la animación de entrada
-  requestAnimationFrame(() => {
     overlay.style.opacity = '1';
-    modal.style.transform = 'translateY(0) scale(1)';
+    overlay.style.pointerEvents = 'auto';
+    setTimeout(() => { 
+      const box = document.getElementById('cain-modal-box');
+      if (box) box.style.transform = `rotate(${rotacion}) scale(1)`; 
+    }, 10);
+
+    // Efecto Hover para el botón
+    const btnOk = document.getElementById('cain-modal-ok');
+    if (btnOk) {
+      btnOk.addEventListener('mouseenter', () => { btnOk.style.background = '#fff'; btnOk.style.color = '#000'; });
+      btnOk.addEventListener('mouseleave', () => { btnOk.style.background = '#111'; btnOk.style.color = theme.bg; });
+      btnOk.addEventListener('mousedown', () => { btnOk.style.transform = 'translate(2px, 2px)'; btnOk.style.boxShadow = '2px 2px 0px rgba(0,0,0,0.6)'; });
+      btnOk.addEventListener('mouseup', () => { btnOk.style.transform = 'translate(0px, 0px)'; btnOk.style.boxShadow = '4px 4px 0px rgba(0,0,0,0.6)'; });
+
+      btnOk.addEventListener('click', () => {
+        overlay.style.opacity = '0';
+        overlay.style.pointerEvents = 'none';
+        modalClearTimeoutId = setTimeout(() => overlay.innerHTML = '', 200);
+        resolve();
+      });
+    }
+  });
+}
+
+// 2. CONFIRMACIÓN (Botones "Confirmar" y "Cancelar")
+export function mostrarConfirmacion(titulo, mensaje, tipo = 'info') {
+  return new Promise((resolve) => {
+    // Si había un temporizador de borrado pendiente, lo cancelamos
+    if (modalClearTimeoutId) clearTimeout(modalClearTimeoutId);
+
+    const overlay = createModalOverlay();
+    const theme = getTheme(tipo);
+    const rotacion = Math.random() > 0.5 ? '-2deg' : '2deg';
+
+    overlay.innerHTML = `
+      <div style="position: relative; background-color: ${theme.bg}; background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px); border: 2px solid #000; box-shadow: 10px 10px 0px rgba(0,0,0,0.9); width: 450px; max-width: 90%; padding: 35px 25px 25px 25px; transform: rotate(${rotacion}) scale(0.9); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);" id="cain-modal-box">
+        
+        <!-- CINTA ADHESIVA -->
+        <div style="position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 110px; height: 35px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 2px 4px rgba(0,0,0,0.2); backdrop-filter: blur(3px); z-index: 10;"></div>
+        
+        <!-- HEADER -->
+        <div style="font-family: 'Space Mono', monospace; font-size: 0.85rem; font-weight: 900; color: #111; border-bottom: 2px solid #111; padding-bottom: 5px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">
+          ${theme.prefix} // ${titulo}
+        </div>
+        
+        <!-- BODY -->
+        <div style="font-family: 'Space Mono', monospace; font-size: 1.15rem; font-weight: 900; color: #000; text-transform: uppercase; line-height: 1.4; text-shadow: 1px 1px 0px rgba(255,255,255,0.3);">
+          ${mensaje}
+        </div>
+        
+        <!-- FOOTER / BOTONES -->
+        <div style="margin-top: 25px; display: flex; justify-content: flex-end; gap: 15px;">
+          <button id="cain-modal-cancel" style="background: transparent; color: #111; border: 2px solid #111; padding: 6px 15px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; transition: 0.1s;">
+            [ CANCELAR ]
+          </button>
+          <button id="cain-modal-ok" style="background: #111; color: ${theme.bg}; border: 2px solid #111; padding: 6px 20px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; box-shadow: 4px 4px 0px rgba(0,0,0,0.6); transition: 0.1s;">
+            [ PROCEDER ]
+          </button>
+        </div>
+      </div>
+    `;
+
+    overlay.style.opacity = '1';
+    overlay.style.pointerEvents = 'auto';
+    setTimeout(() => { 
+      const box = document.getElementById('cain-modal-box');
+      if (box) box.style.transform = `rotate(${rotacion}) scale(1)`; 
+    }, 10);
+
+    // Comportamientos de los botones
+    const btnOk = document.getElementById('cain-modal-ok');
+    const btnCancel = document.getElementById('cain-modal-cancel');
+
+    if (btnOk && btnCancel) {
+      // Efectos Botón OK
+      btnOk.addEventListener('mouseenter', () => { btnOk.style.background = '#fff'; btnOk.style.color = '#000'; });
+      btnOk.addEventListener('mouseleave', () => { btnOk.style.background = '#111'; btnOk.style.color = theme.bg; });
+      btnOk.addEventListener('mousedown', () => { btnOk.style.transform = 'translate(2px, 2px)'; btnOk.style.boxShadow = '2px 2px 0px rgba(0,0,0,0.6)'; });
+      btnOk.addEventListener('mouseup', () => { btnOk.style.transform = 'translate(0px, 0px)'; btnOk.style.boxShadow = '4px 4px 0px rgba(0,0,0,0.6)'; });
+
+      // Efectos Botón Cancelar
+      btnCancel.addEventListener('mouseenter', () => { btnCancel.style.background = 'rgba(0,0,0,0.1)'; });
+      btnCancel.addEventListener('mouseleave', () => { btnCancel.style.background = 'transparent'; });
+
+      btnOk.addEventListener('click', () => {
+        overlay.style.opacity = '0';
+        overlay.style.pointerEvents = 'none';
+        modalClearTimeoutId = setTimeout(() => overlay.innerHTML = '', 200);
+        resolve(true); 
+      });
+
+      btnCancel.addEventListener('click', () => {
+        overlay.style.opacity = '0';
+        overlay.style.pointerEvents = 'none';
+        modalClearTimeoutId = setTimeout(() => overlay.innerHTML = '', 200);
+        resolve(false); 
+      });
+    }
   });
 }

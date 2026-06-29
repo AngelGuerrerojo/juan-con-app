@@ -1,6 +1,7 @@
 import { navegar } from '../main.js';
 import { cursedItemsData } from '../utils/cursedData.js';
 import { state, setPersonajeActivo } from '../store.js';
+import { reproducirMahoraga } from '../assets/mahoraga-audio.js';
 
 export function renderCursedItems() {
   const container = document.createElement('div');
@@ -20,6 +21,25 @@ export function renderCursedItems() {
     .center-panel { background: #111; padding: 25px; border: 2px solid #ff4444; border-radius: 8px; }
     .selected-list { color: #ff4444; list-style: none; padding: 0; margin-top: 15px; font-size: 1.1rem; }
     .selected-list li { margin-bottom: 12px; border-bottom: 1px dashed #ff4444; padding-bottom: 8px; line-height: 1.4; }
+    .easter-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      opacity: 0.08;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+      z-index: 10;
+      padding: 0;
+    }
+    .easter-btn:hover {
+      opacity: 0.35;
+      background: rgba(255, 255, 255, 0.15);
+    }
   `;
   container.appendChild(style);
 
@@ -31,6 +51,8 @@ export function renderCursedItems() {
     <div class="container-fluid">
       <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4">[ REGRESAR ]</button>
       
+      <button id="btn-mahoraga" class="easter-btn" type="button" aria-label="Easter egg"></button>
+
       <div class="row">
         <!-- COLUMNA IZQUIERDA -->
         <div class="col-lg-3 col-md-4">
@@ -119,6 +141,9 @@ export function renderCursedItems() {
   // Asignar eventos de guardado solo a los checkboxes
   container.querySelectorAll('.cursed-checkbox').forEach(el => el.addEventListener('change', guardar));
   container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
+  container.querySelector('#btn-mahoraga').addEventListener('click', () => {
+    reproducirMahoraga();
+  });
   
   updateList();
 
