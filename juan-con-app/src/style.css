@@ -1,6 +1,53 @@
 /* Estilos Globales */
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 
+/* =========================================
+   FILTRO SUPERPUESTO TIPO VHS / CRT
+   ========================================= */
+.vhs-filter {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99990; /* Altísimo para estar sobre la app, pero debajo del z-index de la intro (999999) */
+  pointer-events: none; /* ¡ITAL! Permite que los clics atraviesen el filtro hacia los botones */
+  overflow: hidden;
+}
+
+/* Líneas de escaneo (Scanlines) horizontales */
+.vhs-filter::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+              linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+}
+
+/* Estática / Ruido parpadeante y sombra en los bordes (Viñeta) */
+.vhs-filter::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.6) 100%);
+  animation: estaticaVHS 0.15s infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Animación sutil para dar la sensación de cinta de video analógica */
+@keyframes estaticaVHS {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(-1px, -1px); }
+  60% { transform: translate(1px, 1px); }
+  80% { transform: translate(1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
