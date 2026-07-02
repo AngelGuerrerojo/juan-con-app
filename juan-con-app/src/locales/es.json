@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "btn_volver": "[ REGRESAR AL MENÚ ]",
+    "titulo": "PERSONAJES GUARDADOS",
+    "cargando": "Cargando base de datos...",
+    "vacia": "Base de datos vacía.",
+    "btn_nuevo": "+ NUEVO PERSONAJE",
+    "btn_importar": "IMPORTAR PERSONAJE"
+  },
+  "hoja": {
+    "vacia_titulo": "SIN ARCHIVO ACTIVO",
+    "vacia_desc": "Selecciona un agente de la lista lateral o inicializa uno nuevo.",
+    "titulo_activo": "EXPEDIENTE CAIN // ACTIVO",
+    "btn_guardar": "[ GRABAR EXPEDIENTE ]",
+    "btn_exportar": "[ EXPORTAR ]",
+    "btn_eliminar": "[ ELIMINAR ]"
+  }
+}

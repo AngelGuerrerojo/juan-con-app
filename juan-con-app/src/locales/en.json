@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "btn_volver": "[ RETURN TO MENU ]",
+    "titulo": "SAVED CHARACTERS",
+    "cargando": "Loading database...",
+    "vacia": "Database is empty.",
+    "btn_nuevo": "+ NEW CHARACTER",
+    "btn_importar": "IMPORT CHARACTER"
+  },
+  "hoja": {
+    "vacia_titulo": "NO ACTIVE DOSSIER",
+    "vacia_desc": "Select an agent from the sidebar or initialize a new one.",
+    "titulo_activo": "CAIN DOSSIER // ACTIVE",
+    "btn_guardar": "[ SAVE DOSSIER ]",
+    "btn_exportar": "[ EXPORT ]",
+    "btn_eliminar": "[ DELETE ]"
+  }
+}

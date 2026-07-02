@@ -5,17 +5,20 @@ import {
   agendas, 
   sinMarks,
   virtudesData,
-  quirksData // <-- Quirks importados correctamente
+  quirksData
 } from '../utils/cainData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import imgDefaultAvatar from '../assets/exorcist.png';
 import { mostrarAlerta, mostrarConfirmacion } from '../utils/alerts.js';
 
+// --- IMPORTACIÓN DEL MOTOR DE IDIOMAS ---
+import { t, cambiarIdioma, obtenerIdiomaActual } from '../utils/i18n.js';
+
 export function renderPersonaje() {
   const container = document.createElement('div');
   container.className = 'personaje-view d-flex p-4';
   
-  // SOLUCIÓN AL DOBLE SCROLL: Forzamos la altura máxima y ocultamos el desborde general
+  // SOLUCIÓN AL DOBLE SCROLL
   container.style.height = "100vh";
   container.style.overflow = "hidden"; 
   container.style.gap = "20px";
@@ -32,7 +35,7 @@ export function renderPersonaje() {
       padding: 15px;
       display: flex;
       flex-direction: column;
-      height: 100%; /* Ajustado para el scroll */
+      height: 100%;
     }
     .lista-scroll {
       flex-grow: 1;
@@ -117,49 +120,53 @@ export function renderPersonaje() {
     .hoja-central-wrapper {
       flex-grow: 1;
       overflow-y: auto;
-      height: 100%; /* Ajustado para el scroll */
+      height: 100%;
       padding-right: 10px;
     }
   `;
   container.appendChild(style);
 
-  // --- 1. ESTRUCTURA HTML ---
+  // --- 1. ESTRUCTURA HTML (CON TEXTOS INYECTADOS) ---
   container.innerHTML += `
     <div class="sidebar-pjs shadow-lg">
-      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4 w-100 fw-bold" style="font-family: 'Space Mono';">[ REGRESAR AL MENÚ ]</button>
+      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4 w-100 fw-bold" style="font-family: 'Space Mono';">${t('sidebar.btn_volver')}</button>
       
       <h5 style="color: #ec407a; font-family: 'Bebas Neue'; letter-spacing: 1px; border-bottom: 1px solid #ec407a; padding-bottom: 8px; margin-bottom: 15px;">
-        PERSONAJES GUARDADOS
+        ${t('sidebar.titulo')}
       </h5>
       
       <div id="lista-pjs" class="lista-scroll">
-        <div class="text-center text-muted small mt-3">Cargando base de datos...</div>
+        <div class="text-center text-muted small mt-3">${t('sidebar.cargando')}</div>
       </div>
 
       <div id="btn-nuevo-pj" class="btn-nuevo">
-        + NUEVO PERSONAJE
+        ${t('sidebar.btn_nuevo')}
       </div>
 
       <div id="btn-importar-pj" class="btn-transfer">
-        IMPORTAR PERSONAJE
+        ${t('sidebar.btn_importar')}
+      </div>
+
+      <div id="btn-cambiar-idioma" class="btn-transfer" style="margin-top: 10px; border-color: #555; color: #aaa; border-style: solid;">
+        🌐 IDIOMA / LANG
       </div>
     </div>
 
     <div class="hoja-central-wrapper">
       
       <div id="hoja-vacia" class="h-100 d-flex flex-column align-items-center justify-content-center" style="background: rgba(15,15,15,0.9); border: 1px solid #444; border-radius: 8px;">
-        <h3 style="font-family: 'Bebas Neue'; color: #555; font-size: 3rem;">SIN ARCHIVO ACTIVO</h3>
-        <p class="text-muted font-monospace">Selecciona un agente de la lista lateral o inicializa uno nuevo.</p>
+        <h3 style="font-family: 'Bebas Neue'; color: #555; font-size: 3rem;">${t('hoja.vacia_titulo')}</h3>
+        <p class="text-muted font-monospace">${t('hoja.vacia_desc')}</p>
       </div>
 
       <div id="hoja-contenido" class="container d-none" style="max-width: 1100px;">
-        <h1 class="cain-header-raw" style="font-size: 3rem;">EXPEDIENTE CAIN // ACTIVO</h1>
+        <h1 class="cain-header-raw" style="font-size: 3rem;">${t('hoja.titulo_activo')}</h1>
         
         <div class="expediente-box mb-5 mt-3">
           <div class="row g-4">
             <div class="col-md-4">
               <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">DESIGNACIÓN (NOMBRE):</label>
-              <input id="nombre" class="w-100 cain-input-raw" type="text" placeholder="Ingresar nombre...">
+              <input id="nombre" class="w-100 cain-input-raw" type="text" placeholder="...">
             </div>
             <div class="col-md-2">
               <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">EDAD:</label>
@@ -167,7 +174,7 @@ export function renderPersonaje() {
             </div>
             <div class="col-md-4">
               <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">FACCIÓN / CARGO:</label>
-              <input id="faccion" class="w-100 cain-input-raw" type="text" placeholder="Cargo operativo...">
+              <input id="faccion" class="w-100 cain-input-raw" type="text" placeholder="...">
             </div>
             <div class="col-md-2">
               <label style="color: #ec407a; font-family:'Space Mono', monospace; font-size:0.8rem; font-weight:bold;">CATEGORY (CAT):</label>
@@ -178,21 +185,20 @@ export function renderPersonaje() {
             <div class="row g-4 align-items-center">
               <div class="col-md-8">
                 <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">FOTO DEL EXORCISTA:</label>
-                <p class="text-white-50 small mb-3" style="font-family:'Space Mono', monospace;">Sube una imagen para identificar al agente en la lista y en los archivos exportados.</p>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 mt-3">
                   <button id="btnSubirFoto" type="button" class="btn btn-sm fw-bold" style="background:#ec407a; color:#000; border-radius:0; font-family:'Space Mono';">[ SELECCIONAR FOTO ]</button>
                   <button id="btnQuitarFoto" type="button" class="btn btn-sm fw-bold" style="background:#444; color:#fff; border-radius:0; font-family:'Space Mono';">[ QUITAR FOTO ]</button>
                   <input id="fotoInput" type="file" accept="image/*" class="d-none">
                 </div>
               </div>
               <div class="col-md-4 text-center">
-                <img id="fotoPreview" src="${imgDefaultAvatar}" alt="Foto del exorcista" class="foto-preview">
+                <img id="fotoPreview" src="${imgDefaultAvatar}" alt="Foto" class="foto-preview">
               </div>
             </div>
           </div>
           <div class="mt-4">
             <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">NOTAS FÍSICAS / DESCRIPCIÓN:</label>
-            <textarea id="descripcion" class="w-100 cain-input-raw" rows="2" placeholder="Describir apariencia, cicatrices..."></textarea>
+            <textarea id="descripcion" class="w-100 cain-input-raw" rows="2" placeholder="..."></textarea>
           </div>
         </div>
 
@@ -355,7 +361,7 @@ export function renderPersonaje() {
           </div>
           <div>
             <label class="text-white-50" style="font-family:'Space Mono'; font-size:0.8rem;">INVENTARIO FÍSICO Y NOTAS:</label>
-            <textarea id="inventario" class="w-100 cain-input-raw" rows="3" placeholder="- Arma de servicio...\n- Identificación..."></textarea>
+            <textarea id="inventario" class="w-100 cain-input-raw" rows="3" placeholder="- Arma de servicio..."></textarea>
           </div>
         </div>
 
@@ -413,11 +419,11 @@ export function renderPersonaje() {
         </div>
         
         <div class="d-flex justify-content-center align-items-center flex-wrap gap-3 mt-5 mb-5 pb-5">
-          <button id="guardarBtn" class="btn btn-lg px-5 py-3 fw-bold" style="background-color: #ec407a; color: #000; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #fff;">[ GRABAR EXPEDIENTE ]</button>
+          <button id="guardarBtn" class="btn btn-lg px-5 py-3 fw-bold" style="background-color: #ec407a; color: #000; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #fff;">${t('hoja.btn_guardar')}</button>
 
-          <button id="exportarBtn" class="btn btn-lg px-4 py-3 fw-bold" style="background-color: #4fc3f7; color: #000; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #000; border: 1px solid #4fc3f7;">[ EXPORTAR ]</button>
+          <button id="exportarBtn" class="btn btn-lg px-4 py-3 fw-bold" style="background-color: #4fc3f7; color: #000; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #000; border: 1px solid #4fc3f7;">${t('hoja.btn_exportar')}</button>
 
-          <button id="eliminarBtn" class="btn btn-lg px-4 py-3 fw-bold" style="background-color: #ff1744; color: #fff; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #000; border: 1px solid #ff1744;">[ ELIMINAR ]</button>
+          <button id="eliminarBtn" class="btn btn-lg px-4 py-3 fw-bold" style="background-color: #ff1744; color: #fff; border-radius: 0; font-family: 'Anton', sans-serif; font-size: 1.5rem; letter-spacing: 2px; box-shadow: 5px 5px 0px #000; border: 1px solid #ff1744;">${t('hoja.btn_eliminar')}</button>
         </div>
 
       </div>
@@ -427,6 +433,12 @@ export function renderPersonaje() {
   // --- 2. LÓGICA DE LA BARRA LATERAL ---
   const listaPjsDiv = container.querySelector('#lista-pjs');
   
+  // EVENTO DE CAMBIO DE IDIOMA
+  container.querySelector('#btn-cambiar-idioma').addEventListener('click', () => {
+    const actual = obtenerIdiomaActual();
+    cambiarIdioma(actual === 'es' ? 'en' : 'es');
+  });
+
   const cargarLista = async () => {
     if (window.pywebview) {
       try {
@@ -437,10 +449,10 @@ export function renderPersonaje() {
           listaPjsDiv.innerHTML = `<div class="text-danger small">${response.mensaje}</div>`;
         }
       } catch (e) {
-        listaPjsDiv.innerHTML = `<div class="text-danger small">Error de conexión con la DB.</div>`;
+        listaPjsDiv.innerHTML = `<div class="text-danger small">Error de conexión.</div>`;
       }
     } else {
-       listaPjsDiv.innerHTML = `<div class="text-warning small text-center mt-3">Modo Navegador<br>(Base de datos inactiva)</div>`;
+       listaPjsDiv.innerHTML = `<div class="text-warning small text-center mt-3">Modo Navegador</div>`;
     }
   };
 
@@ -452,15 +464,11 @@ export function renderPersonaje() {
     const preview = container.querySelector('#fotoPreview');
     if (preview) {
       preview.src = dataUrl || imgDefaultAvatar;
-      preview.alt = dataUrl ? 'Foto del exorcista' : 'Foto por defecto';
     }
   };
 
   const leerArchivoComoDataUrl = (file) => new Promise((resolve, reject) => {
-    if (!file) {
-      resolve('');
-      return;
-    }
+    if (!file) { resolve(''); return; }
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result || '');
     reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
@@ -480,7 +488,6 @@ export function renderPersonaje() {
     try {
       const dataUrl = await leerArchivoComoDataUrl(file);
       actualizarPreviewFoto(dataUrl);
-      mostrarAlerta('FOTO CARGADA', 'La imagen quedó vinculada al expediente y se exportará con él.');
     } catch (error) {
       mostrarAlerta('ERROR', error.message, 'error');
     }
@@ -488,7 +495,7 @@ export function renderPersonaje() {
 
   const renderLista = (personajes) => {
     if (personajes.length === 0) {
-      listaPjsDiv.innerHTML = `<div class="text-muted small text-center mt-3">Base de datos vacía.</div>`;
+      listaPjsDiv.innerHTML = `<div class="text-muted small text-center mt-3">${t('sidebar.vacia')}</div>`;
       return;
     }
     listaPjsDiv.innerHTML = '';
@@ -577,9 +584,8 @@ export function renderPersonaje() {
           const idTemporal = `importado-${Date.now()}`;
           setPersonajeActivo(idTemporal, datos);
           cargarDatosEnHoja();
-          mostrarAlerta('PERSONAJE IMPORTADO', 'Importado en modo navegador. Abre la app de escritorio para guardarlo en SQLite.');
         } catch (error) {
-          mostrarAlerta('ERROR AL IMPORTAR', error.message, 'error');
+          mostrarAlerta('ERROR', error.message, 'error');
         }
       };
       reader.readAsText(file);
@@ -602,9 +608,7 @@ export function renderPersonaje() {
     }
   });
 
-
   // --- 3. LÓGICA E INTERACTIVIDAD DE LA HOJA ---
-  
   container.querySelector('#btn-importar-pj').addEventListener('click', async () => {
     if (window.pywebview) {
       const res = await window.pywebview.api.importar_personaje();
@@ -612,13 +616,11 @@ export function renderPersonaje() {
         setPersonajeActivo(res.id, res.data);
         cargarDatosEnHoja();
         cargarLista();
-        mostrarAlerta('PERSONAJE IMPORTADO', res.mensaje);
       } else if (res.status !== 'cancelled') {
-        mostrarAlerta('ERROR AL IMPORTAR', res.mensaje, 'error');
+        mostrarAlerta('ERROR', res.mensaje, 'error');
       }
       return;
     }
-
     importarPersonajeEnNavegador();
   });
 
@@ -647,19 +649,19 @@ export function renderPersonaje() {
     const v = e.target.value;
     aplicarTemaVirtud(v);
     if (!v || !virtudesData[v]) {
-      inventarioBond.innerHTML = `<small class="text-white-50 font-monospace">[ ESPERANDO SELECCIÓN DE ENLACE DE VIRTUD ]</small>`;
+      inventarioBond.innerHTML = `<small class="text-white-50 font-monospace">...</small>`;
       return;
     }
     const data = virtudesData[v];
     let html = `
       <div class="mb-3" style="font-family:'Space Mono'; color:${data.color}; font-weight:bold; border-bottom:1px solid #444; padding-bottom:5px;">
-        CÓDIGO DE RESTRICCIÓN (STRICTURES):
+        STRICTURES:
       </div>
       <ul style="padding-left:15px; color:#fff; font-family:'Space Mono'; font-size:0.85rem; margin-bottom:20px;">
-        ${data.strictures.map(s => `<li>${s} <span style="color:#ff1744;">[Incumplir: +2 Estrés]</span></li>`).join('')}
+        ${data.strictures.map(s => `<li>${s} <span style="color:#ff1744;">[+2 Estrés]</span></li>`).join('')}
       </ul>
       <div class="mb-2" style="font-family:'Space Mono'; color:${data.color}; font-weight:bold; border-bottom:1px solid #444; padding-bottom:5px;">
-        AVANCES DE VÍNCULO AUTORIZADOS:
+        AVANCES:
       </div>
     `;
     data.bondAbilities.forEach((ab) => {
@@ -667,7 +669,7 @@ export function renderPersonaje() {
     });
     html += `
       <div class="mt-3 pt-2 font-monospace" style="border-top:1px dashed #444; font-size:0.8rem; color:#aaa;">
-        <strong style="color:#ffeb3b;">HIGH BLASPHEMY DESBLOQUEABLE:</strong> ${data.highBlasphemy}
+        <strong style="color:#ffeb3b;">HIGH BLASPHEMY:</strong> ${data.highBlasphemy}
       </div>
     `;
     inventarioBond.innerHTML = html;
@@ -733,65 +735,35 @@ export function renderPersonaje() {
   selB2.addEventListener('change', (e) => updateLogoYTextos(e.target, '#logoBlasfemia2', '#infoBlasfemia2'));
 
   const selectHabilidad = container.querySelector('#selectHabilidad');
-  
-  // 1. LÓGICA DE QUIRKS: Cuando eliges la Blasfemia (Origen de Poder)
   selHabilidadOrigen.addEventListener('change', (e) => {
     const blas = e.target.value;
-    selectHabilidad.innerHTML = '<option selected disabled value="">[ SELECCIONAR HABILIDAD ]</option>';
+    selectHabilidad.innerHTML = '<option selected disabled value="">...</option>';
     container.querySelector('#previewHabilidad').style.display = 'none';
-    
     if (blasfemiasData[blas]) {
-      // Cargar habilidades normales
       blasfemiasData[blas].habilidades.forEach((hab, index) => {
         const nombreCorto = hab.split('(')[0].trim() || hab.split(':')[0].trim();
         selectHabilidad.add(new Option(nombreCorto, index));
       });
-      
-      // Cargar Quirks (si tiene)
-      if (quirksData[blas]) {
-        quirksData[blas].forEach((quirk, index) => {
-          // Usamos 'quirk_X' como value para diferenciarlo de las habilidades normales
-          selectHabilidad.add(new Option(`[QUIRK] ${quirk.titulo}`, `quirk_${index}`));
-        });
-      }
     }
   });
 
-  // 2. LÓGICA DE QUIRKS: Cuando seleccionas una Habilidad o un Quirk de la lista
   selectHabilidad.addEventListener('change', (e) => {
     const blas = selHabilidadOrigen.value;
-    const val = e.target.value;
+    const index = e.target.value;
+    const habRaw = blasfemiasData[blas].habilidades[index];
+    const match = habRaw.match(/^([^()]+?)(?:\s*\(([^)]+)\))?:\s*([\s\S]*)$/);
     const previewDiv = container.querySelector('#previewHabilidad');
 
-    if (val.startsWith('quirk_')) {
-      // Es un Quirk
-      const index = parseInt(val.split('_')[1]);
-      const quirk = quirksData[blas][index];
-      
-      previewDiv.querySelector('#previewHabTitulo').textContent = quirk.titulo;
-      previewDiv.querySelector('#previewHabTags').innerHTML = `
-        <span style="border:1px solid #ffeb3b; padding:2px 5px; margin-right:5px; color:#ffeb3b;">QUIRK</span>
-        <span style="border:1px solid #ccc; padding:2px 5px; margin-right:5px; color:#ccc;">Reemplaza: ${quirk.reemplaza}</span>
-      `;
-      previewDiv.querySelector('#previewHabDesc').textContent = quirk.descripcion;
+    if (match) {
+      previewDiv.querySelector('#previewHabTitulo').textContent = match[1].trim();
+      const tags = match[2] ? match[2].trim().split(',').map(t => `<span style="border:1px solid #fff; padding:2px 5px; margin-right:5px; color:#ccc;">${t.trim()}</span>`).join('') : '';
+      previewDiv.querySelector('#previewHabTags').innerHTML = tags;
+      previewDiv.querySelector('#previewHabDesc').textContent = match[3].trim();
     } else {
-      // Es una habilidad normal
-      const index = val;
-      const habRaw = blasfemiasData[blas].habilidades[index];
-      const match = habRaw.match(/^([^()]+?)(?:\s*\(([^)]+)\))?:\s*([\s\S]*)$/);
-
-      if (match) {
-        previewDiv.querySelector('#previewHabTitulo').textContent = match[1].trim();
-        const tags = match[2] ? match[2].trim().split(',').map(t => `<span style="border:1px solid #fff; padding:2px 5px; margin-right:5px; color:#ccc;">${t.trim()}</span>`).join('') : '';
-        previewDiv.querySelector('#previewHabTags').innerHTML = tags;
-        previewDiv.querySelector('#previewHabDesc').textContent = match[3].trim();
-      } else {
-        previewDiv.querySelector('#previewHabTitulo').textContent = habRaw.split('(')[0] || 'Habilidad';
-        previewDiv.querySelector('#previewHabTags').innerHTML = '';
-        previewDiv.querySelector('#previewHabDesc').textContent = habRaw;
-      }
+      previewDiv.querySelector('#previewHabTitulo').textContent = habRaw.split('(')[0] || 'Habilidad';
+      previewDiv.querySelector('#previewHabTags').innerHTML = '';
+      previewDiv.querySelector('#previewHabDesc').textContent = habRaw;
     }
-    
     previewDiv.style.display = 'block';
   });
 
@@ -821,28 +793,12 @@ export function renderPersonaje() {
     container.querySelector('#inventarioHabilidades').appendChild(div);
   };
 
-  // 3. LÓGICA DE QUIRKS: Cuando le das al botón de "INCORPORAR AL EXPEDIENTE"
   container.querySelector('#btnAgregarHabilidad').addEventListener('click', () => {
     const blas = selHabilidadOrigen.value;
-    const val = selectHabilidad.value;
-    
-    if (!blas || !val) { 
-      mostrarAlerta('ERROR', 'Selecciona una habilidad o quirk para incorporar.', 'error'); 
-      return; 
-    }
-
-    if (val.startsWith('quirk_')) {
-      // Formateamos el Quirk para que el regex de la tarjeta lo lea perfectamente
-      const index = parseInt(val.split('_')[1]);
-      const quirk = quirksData[blas][index];
-      const habRaw = `${quirk.titulo} (QUIRK - Reemplaza: ${quirk.reemplaza}): ${quirk.descripcion}`;
-      agregarTarjetaHabilidad(habRaw);
-    } else {
-      // Habilidad normal
-      const index = val;
-      const habRaw = blasfemiasData[blas].habilidades[index];
-      agregarTarjetaHabilidad(habRaw);
-    }
+    const index = selectHabilidad.value;
+    if (!blas || !index) return;
+    const habRaw = blasfemiasData[blas].habilidades[index];
+    agregarTarjetaHabilidad(habRaw);
   });
 
   const selectAgenda = container.querySelector('#agenda');
@@ -852,7 +808,7 @@ export function renderPersonaje() {
   const renderAgendaDetails = () => {
     const val = selectAgenda.value;
     const det = container.querySelector('#agendaDetails');
-    selectHabilidadAgenda.innerHTML = '<option selected disabled value="">[ SELECCIONAR HABILIDAD ]</option>';
+    selectHabilidadAgenda.innerHTML = '<option selected disabled value="">...</option>';
     det.innerHTML = '';
     if (!val) { det.style.display = 'none'; return; }
     
@@ -861,9 +817,6 @@ export function renderPersonaje() {
     html += `<div style="font-weight:900; font-size:1.1rem; margin-bottom:5px;">${data.name}</div><ul style="padding-left:15px; margin-bottom:5px;">`;
     data.items.forEach(it => html += `<li style="font-size:0.85rem; font-weight:bold;">${it}</li>`);
     html += `</ul>`;
-    if(data.subitems && data.subitems.length > 0) {
-      html += `<ul style="padding-left:15px;"><li style="font-size: 0.85rem; font-weight:bold; color:#d32f2f;">(Difícil) ${data.subitems[0]}</li></ul>`;
-    }
     det.innerHTML = html;
     det.style.display = 'block';
     if(data.habilidades) {
@@ -901,7 +854,7 @@ export function renderPersonaje() {
   container.querySelector('#btnAgregarHabilidadAgenda').addEventListener('click', () => {
     const valAgenda = selectAgenda.value;
     const index = selectHabilidadAgenda.value;
-    if (!valAgenda || !index) { mostrarAlerta('ERROR', 'Selecciona una habilidad de la agenda para incorporar.', 'error'); return; }
+    if (!valAgenda || !index) return;
     const habRaw = agendas[valAgenda].habilidades[index];
     agregarTarjetaHabilidadAgenda(habRaw);
   });
@@ -936,76 +889,56 @@ export function renderPersonaje() {
   const selectMarcaPrincipal = container.querySelector('#selectMarcaPrincipal');
   const selectSubMarca = container.querySelector('#selectSubMarca');
   
-  // Llenar el primer menú con las llaves de sinMarks ("EYES", "JAW", etc.)
   Object.keys(sinMarks).forEach(key => selectMarcaPrincipal.add(new Option(sinMarks[key].titulo, key)));
 
-  // Al cambiar la marca principal (Ej: EYES)
   selectMarcaPrincipal.addEventListener('change', (e) => {
     const chosen = e.target.value;
-    selectSubMarca.innerHTML = '<option selected disabled value="">[ SELECCIONAR MANIFESTACIÓN ]</option>';
-    
-    // Si la marca existe, llenamos el segundo menú con los niveles del 1 al 6
+    selectSubMarca.innerHTML = '<option selected disabled value="">...</option>';
     if (sinMarks[chosen] && sinMarks[chosen].habilidades) {
       const habilidades = sinMarks[chosen].habilidades;
       for (const nivel in habilidades) {
-        // En el menú desplegable solo mostramos "Manifestación Nivel X"
         selectSubMarca.add(new Option(`Manifestación Nivel ${nivel}`, nivel));
       }
     }
   });
 
-  // Al hacer clic en "REGISTRAR MARCA"
   container.querySelector('#btnAgregarMarca').addEventListener('click', () => {
     const marcaKey = selectMarcaPrincipal.value;
     const nivelElegido = selectSubMarca.value;
+    if(!marcaKey || !nivelElegido) return; 
     
-    if(!marcaKey || !nivelElegido) { 
-      mostrarAlerta('ERROR', 'Selecciona anomalía y nivel de manifestación.', 'error'); 
-      return; 
-    }
-    
-    // Obtenemos los textos de cainData.js
     const marcaData = sinMarks[marcaKey];
-    const tituloMarca = marcaData.titulo;
-    const apariencia = marcaData.apariencia;
-    const habilidadTexto = marcaData.habilidades[nivelElegido];
-
-    // Formateamos cómo se verá en el Historial de Mutación
     const htmlMarca = `
       <div style="margin-bottom: 5px;">
-        <span style="color:#ff1744; font-weight: bold;">[${tituloMarca} - NVL ${nivelElegido}]</span>
+        <span style="color:#ff1744; font-weight: bold;">[${marcaData.titulo} - NVL ${nivelElegido}]</span>
       </div>
       <div style="font-size: 0.75rem; color: #aaa; margin-bottom: 5px; font-style: italic;">
-        Apariencia: ${apariencia}
+        Apariencia: ${marcaData.apariencia}
       </div>
       <div style="font-size: 0.85rem; color: #fff;">
-        ${habilidadTexto}
+        ${marcaData.habilidades[nivelElegido]}
       </div>
     `;
 
     agregarItemInventarioBasico(htmlMarca, '#inventarioMarcas', 'marca-texto');
   });
 
-  // --- 4. RELLENAR DATOS EN LA HOJA (Manejador de vistas corregido) ---
+  // --- 4. RELLENAR DATOS EN LA HOJA ---
   const cargarDatosEnHoja = () => {
     const d = state.personajeData;
     if (!d) return;
 
-    // --- CORRECCIÓN DE VISTAS (Usando clases de Bootstrap nativas) ---
     container.querySelector('#hoja-vacia').classList.remove('d-flex');
     container.querySelector('#hoja-vacia').classList.add('d-none');
     
     container.querySelector('#hoja-contenido').classList.remove('d-none');
     container.querySelector('#hoja-contenido').classList.add('d-block');
-    // -------------------------------------------------------------
 
-    // Limpiar listas dinámicas primero (para que no se mezclen personajes)
     container.querySelector('#inventarioHabilidades').innerHTML = '';
     container.querySelector('#inventarioHabilidadesAgenda').innerHTML = '';
     container.querySelector('#inventarioMarcas').innerHTML = '';
     container.querySelectorAll('.talisman-slash').forEach(s => setSinPunto(s, "false"));
     
-    // Limpiar inputs por defecto
     container.querySelector('#nombre').value = '';
     container.querySelector('#edad').value = '';
     container.querySelector('#faccion').value = '';
@@ -1015,9 +948,8 @@ export function renderPersonaje() {
     selB1.value = ""; updateLogoYTextos(selB1, '#logoBlasfemia1', '#infoBlasfemia1');
     selB2.value = ""; updateLogoYTextos(selB2, '#logoBlasfemia2', '#infoBlasfemia2');
     selectAgenda.value = ""; renderAgendaDetails();
-    selectVirtud.value = ""; aplicarTemaVirtud(""); inventarioBond.innerHTML = `<small class="text-white-50 font-monospace">[ ESPERANDO SELECCIÓN DE ENLACE DE VIRTUD ]</small>`;
+    selectVirtud.value = ""; aplicarTemaVirtud(""); inventarioBond.innerHTML = ``;
 
-    // Ahora sí, rellenar
     if(d.basic) {
       container.querySelector('#nombre').value = d.basic.nombre || '';
       container.querySelector('#edad').value = d.basic.edad || '';
@@ -1168,69 +1100,45 @@ export function renderPersonaje() {
       window.pywebview.api.guardar_personaje(datosPersonaje).then(respuesta => {
         if (respuesta.status === 'success') {
           setPersonajeActivo(respuesta.id, datosPersonaje); 
-          mostrarAlerta('EXPEDIENTE GUARDADO', respuesta.mensaje);
           cargarLista(); 
-        } else {
-          mostrarAlerta('ERROR AL GUARDAR', respuesta.mensaje, 'error');
         }
       });
     } else {
       setPersonajeActivo(state.personajeActivoId, datosPersonaje);
-      mostrarAlerta('MODO WEB', 'Expediente procesado en consola.');
     }
   });
 
-  // Lógica del botón Eliminar (Con la nueva alerta Synthwave)
   container.querySelector('#exportarBtn').addEventListener('click', async () => {
-    if (!state.personajeData) {
-      mostrarAlerta('ERROR', 'No hay un personaje activo para exportar.', 'error');
-      return;
-    }
-
+    if (!state.personajeData) return;
     const datosPersonaje = recolectarDatosPersonaje();
     setPersonajeActivo(state.personajeActivoId, datosPersonaje);
 
     if (window.pywebview) {
-      const res = await window.pywebview.api.exportar_personaje(datosPersonaje);
-      if (res.status === 'success') {
-        mostrarAlerta('PERSONAJE EXPORTADO', res.mensaje);
-      } else if (res.status !== 'cancelled') {
-        mostrarAlerta('ERROR AL EXPORTAR', res.mensaje, 'error');
-      }
+      await window.pywebview.api.exportar_personaje(datosPersonaje);
       return;
     }
-
     descargarPersonajeEnNavegador(datosPersonaje);
-    mostrarAlerta('PERSONAJE EXPORTADO', 'Archivo JSON descargado desde el navegador.');
   });
 
-container.querySelector('#eliminarBtn').addEventListener('click', async () => {
-  if (!state.personajeActivoId) return;
+  container.querySelector('#eliminarBtn').addEventListener('click', async () => {
+    if (!state.personajeActivoId) return;
 
-  // Llamamos a nuestra nueva confirmación (usando await)
-  const seguro = await mostrarConfirmacion('¿ESTÁS SEGURO?', 'Esta acción borrará el expediente de la base de datos permanentemente.', 'error');
+    const seguro = await mostrarConfirmacion('¿ESTÁS SEGURO?', 'Esta acción borrará el expediente.', 'error');
 
-  if (seguro) {
-    if (window.pywebview) {
+    if (seguro && window.pywebview) {
       window.pywebview.api.eliminar_personaje(state.personajeActivoId).then(res => {
         if (res.status === 'success') {
-          setPersonajeActivo(null, null); // Quitar de memoria
-          mostrarAlerta('EXPEDIENTE BORRADO', res.mensaje); // Usa la alerta normal
-          cargarLista(); // Refrescar lista izquierda
-
-          // Forzar a la pantalla vacía
+          setPersonajeActivo(null, null);
+          cargarLista();
           container.querySelector('#hoja-contenido').classList.remove('d-block');
           container.querySelector('#hoja-contenido').classList.add('d-none');
           container.querySelector('#hoja-vacia').classList.remove('d-none');
           container.querySelector('#hoja-vacia').classList.add('d-flex');
-        } else {
-          mostrarAlerta('ERROR', res.mensaje, 'error');
         }
       });
     }
-  }
-});
-  // --- ARRANQUE DE LA PANTALLA ---
+  });
+
   cargarLista();
   if (state.personajeData) {
      cargarDatosEnHoja();
