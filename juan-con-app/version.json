@@ -1,4 +1,4 @@
 {
   "version": "2.0.0",
-  "url_descarga": "https://tu-servidor.com/descargas/juan-con-v2.exe"
+  "url_descarga": "dist/Juan-Con-Client.exe dist/Juan-Con.exe"
 }
