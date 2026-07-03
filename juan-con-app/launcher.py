@@ -9,7 +9,7 @@ from tkinter import ttk
 # ==========================================
 # CONFIGURACIÓN DEL PCN (Private Castle Network)
 # ==========================================
-URL_VERSION_NUBE = "https://raw.githubusercontent.com/Benitoishere/NOMBRE_DE_TU_REPO/main/version.json"
+URL_VERSION_NUBE = "https://raw.githubusercontent.com/AngelGuerrerojo/juan-con-app/main/version.json"
 
 NOMBRE_CLIENTE = "Juan-Con-Client.exe"
 VERSION_LOCAL_FILE = "version.txt"
