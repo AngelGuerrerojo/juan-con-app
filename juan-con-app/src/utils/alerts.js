@@ -1,4 +1,5 @@
 // src/utils/alerts.js
+import { obtenerIdiomaActual } from './i18n.js';
 
 // Variable global para controlar los tiempos y evitar que se pisen entre sí
 let modalClearTimeoutId = null; 
@@ -22,21 +23,24 @@ function createModalOverlay() {
 
 // Genera los colores dependiendo de si es un mensaje normal o un error
 function getTheme(tipo) {
+  const l = obtenerIdiomaActual();
   if (tipo === 'error') {
-    return { bg: '#ff3333', prefix: 'WARNING' }; // Rojo intenso para errores/borrar
+    return { bg: '#ff3333', prefix: l === 'es' ? 'ADVERTENCIA' : 'WARNING' }; // Rojo intenso para errores/borrar
   }
-  return { bg: '#4fc3f7', prefix: 'FACT' };    // Azul claro para info/guardado
+  return { bg: '#4fc3f7', prefix: l === 'es' ? 'DATO' : 'FACT' };    // Azul claro para info/guardado
 }
 
 // 1. ALERTA SIMPLE (Solo botón "Entendido")
 export function mostrarAlerta(titulo, mensaje, tipo = 'info') {
   return new Promise((resolve) => {
+    const l = obtenerIdiomaActual();
     // Si había un temporizador de borrado pendiente, lo cancelamos
     if (modalClearTimeoutId) clearTimeout(modalClearTimeoutId);
 
     const overlay = createModalOverlay();
     const theme = getTheme(tipo);
     const rotacion = Math.random() > 0.5 ? '-2deg' : '2deg';
+    const txtEntendido = l === 'es' ? '[ ENTENDIDO ]' : '[ UNDERSTOOD ]';
 
     overlay.innerHTML = `
       <div style="position: relative; background-color: ${theme.bg}; background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px); border: 2px solid #000; box-shadow: 10px 10px 0px rgba(0,0,0,0.9); width: 450px; max-width: 90%; padding: 35px 25px 25px 25px; transform: rotate(${rotacion}) scale(0.9); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);" id="cain-modal-box">
@@ -57,7 +61,7 @@ export function mostrarAlerta(titulo, mensaje, tipo = 'info') {
         <!-- FOOTER / BOTÓN -->
         <div style="margin-top: 25px; display: flex; justify-content: flex-end;">
           <button id="cain-modal-ok" style="background: #111; color: ${theme.bg}; border: 2px solid #111; padding: 6px 20px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; box-shadow: 4px 4px 0px rgba(0,0,0,0.6); transition: 0.1s;">
-            [ ENTENDIDO ]
+            ${txtEntendido}
           </button>
         </div>
       </div>
@@ -91,12 +95,16 @@ export function mostrarAlerta(titulo, mensaje, tipo = 'info') {
 // 2. CONFIRMACIÓN (Botones "Confirmar" y "Cancelar")
 export function mostrarConfirmacion(titulo, mensaje, tipo = 'info') {
   return new Promise((resolve) => {
+    const l = obtenerIdiomaActual();
     // Si había un temporizador de borrado pendiente, lo cancelamos
     if (modalClearTimeoutId) clearTimeout(modalClearTimeoutId);
 
     const overlay = createModalOverlay();
     const theme = getTheme(tipo);
     const rotacion = Math.random() > 0.5 ? '-2deg' : '2deg';
+
+    const txtCancelar = l === 'es' ? '[ CANCELAR ]' : '[ CANCEL ]';
+    const txtProceder = l === 'es' ? '[ PROCEDER ]' : '[ PROCEED ]';
 
     overlay.innerHTML = `
       <div style="position: relative; background-color: ${theme.bg}; background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px); border: 2px solid #000; box-shadow: 10px 10px 0px rgba(0,0,0,0.9); width: 450px; max-width: 90%; padding: 35px 25px 25px 25px; transform: rotate(${rotacion}) scale(0.9); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);" id="cain-modal-box">
@@ -117,10 +125,10 @@ export function mostrarConfirmacion(titulo, mensaje, tipo = 'info') {
         <!-- FOOTER / BOTONES -->
         <div style="margin-top: 25px; display: flex; justify-content: flex-end; gap: 15px;">
           <button id="cain-modal-cancel" style="background: transparent; color: #111; border: 2px solid #111; padding: 6px 15px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; transition: 0.1s;">
-            [ CANCELAR ]
+            ${txtCancelar}
           </button>
           <button id="cain-modal-ok" style="background: #111; color: ${theme.bg}; border: 2px solid #111; padding: 6px 20px; font-family: 'Space Mono', monospace; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-transform: uppercase; box-shadow: 4px 4px 0px rgba(0,0,0,0.6); transition: 0.1s;">
-            [ PROCEDER ]
+            ${txtProceder}
           </button>
         </div>
       </div>
@@ -138,13 +146,11 @@ export function mostrarConfirmacion(titulo, mensaje, tipo = 'info') {
     const btnCancel = document.getElementById('cain-modal-cancel');
 
     if (btnOk && btnCancel) {
-      // Efectos Botón OK
       btnOk.addEventListener('mouseenter', () => { btnOk.style.background = '#fff'; btnOk.style.color = '#000'; });
       btnOk.addEventListener('mouseleave', () => { btnOk.style.background = '#111'; btnOk.style.color = theme.bg; });
       btnOk.addEventListener('mousedown', () => { btnOk.style.transform = 'translate(2px, 2px)'; btnOk.style.boxShadow = '2px 2px 0px rgba(0,0,0,0.6)'; });
       btnOk.addEventListener('mouseup', () => { btnOk.style.transform = 'translate(0px, 0px)'; btnOk.style.boxShadow = '4px 4px 0px rgba(0,0,0,0.6)'; });
 
-      // Efectos Botón Cancelar
       btnCancel.addEventListener('mouseenter', () => { btnCancel.style.background = 'rgba(0,0,0,0.1)'; });
       btnCancel.addEventListener('mouseleave', () => { btnCancel.style.background = 'transparent'; });
 

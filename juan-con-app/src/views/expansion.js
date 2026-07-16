@@ -4,6 +4,7 @@ import { state, setPersonajeActivo } from '../store.js';
 import { mostrarAlerta } from '../utils/alerts.js';
 import imgExpansion from '../assets/expansion.jpeg';
 import { expansionKits, queenbeeKits } from '../utils/cainData.js';
+import { t } from '../utils/i18n.js'; // <-- Importación del traductor
 
 export function renderExpansion() {
   const container = document.createElement('div');
@@ -11,7 +12,7 @@ export function renderExpansion() {
 
   // Obtener datos del personaje activo (si existe)
   const pjActivo = state.personajeData;
-  const nombrePersonaje = pjActivo?.basic?.nombre || "NINGUNO [ MODO LECTURA ]";
+  const nombrePersonaje = pjActivo?.basic?.nombre || t('expansion.ninguno');
   const scripActual = pjActivo?.equipo?.scrip !== undefined ? parseInt(pjActivo.equipo.scrip) : 0;
   const kpActual = pjActivo?.equipo?.kitPoints !== undefined ? parseInt(pjActivo.equipo.kitPoints) : 0;
 
@@ -157,7 +158,7 @@ export function renderExpansion() {
                 ${kit.descripcion}
               </p>
               <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-id="${key}" ${isDisabled} style="background: transparent; color: ${titleColor}; border: 1px solid ${titleColor}; font-family: 'Space Mono', monospace;">
-                [ ADQUIRIR ITEM ]
+                ${t('expansion.btn_adquirir')}
               </button>
             </div>
           </div>
@@ -168,29 +169,29 @@ export function renderExpansion() {
 
   let html = `
     <div class="container mt-4" style="max-width: 1100px;">
-      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">[ REGRESAR AL MENÚ ]</button>
+      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">${t('expansion.btn_volver')}</button>
       
       <!-- HEADER ESTILO MANUAL -->
       <div class="d-flex justify-content-between align-items-end mb-3" style="border-bottom: 4px solid #fff; padding-bottom: 10px;">
-        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9;">KIT<br>EXPANSION</h1>
+        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9;">${t('expansion.titulo')}</h1>
         <div style="font-family: 'Space Mono', monospace; font-size: 0.8rem; text-align: right; max-width: 350px; color: #aaa;">
-          The following section contains items all exorcists are licensed to purchase with CAIN scrips. Purchased items are permanently available.
+          ${t('expansion.desc')}
         </div>
       </div>
 
       <!-- HUD DEL PERSONAJE ACTIVO -->
       <div class="character-hud d-flex justify-content-between align-items-center mb-4 p-3" style="background: rgba(0,0,0,0.6); border: 1px solid #555; border-left: 4px solid #ec407a;">
         <div>
-          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">AGENTE ACTIVO:</span>
+          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.agente_activo')}</span>
           <strong style="font-family: 'Anton'; font-size: 1.3rem; color: #fff; margin-left: 10px; letter-spacing: 1px;">${nombrePersonaje}</strong>
         </div>
         <div class="d-flex gap-4">
           <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">SCRIP DISPONIBLE:</span> 
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.scrip')}</span> 
             <strong id="display-scrip" style="color: #00e676; font-size: 1.4rem; margin-left: 5px;">${scripActual}</strong>
           </div>
           <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">KIT POINTS:</span> 
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.kp')}</span> 
             <strong style="color: #4fc3f7; font-size: 1.4rem; margin-left: 5px;">${kpActual}</strong>
           </div>
         </div>
@@ -212,7 +213,7 @@ export function renderExpansion() {
       : '<div style="margin-bottom: 8px;"></div>';
       
     const codeHtml = kit.codigo !== "N/A" ? `<span style="color:#888;">${kit.codigo},</span> ` : "";
-    const isDisabled = !pjActivo ? "disabled" : ""; // Desactivar botón si no hay personaje cargado
+    const isDisabled = !pjActivo ? "disabled" : ""; 
 
     html += `
       <div class="col-md-6">
@@ -232,7 +233,7 @@ export function renderExpansion() {
               ${kit.descripcion}
             </p>
             <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-id="${key}" ${isDisabled} style="background: transparent; color: ${titleColor}; border: 1px solid ${titleColor}; font-family: 'Space Mono', monospace;">
-              [ ADQUIRIR ITEM ]
+              ${t('expansion.btn_adquirir')}
             </button>
           </div>
         </div>
@@ -247,7 +248,7 @@ export function renderExpansion() {
   if (Object.keys(queenbeeKits).length > 0) {
     html += `
       <section class="queenbee-section position-relative z-1">
-        <h2 class="queenbee-title">USO EXCLUSIVO PARA QUEENBEE</h2>
+        <h2 class="queenbee-title">${t('expansion.queenbee_titulo')}</h2>
         <div class="row g-4">
           ${renderKitCards(queenbeeKits, "queenbee")}
         </div>
@@ -272,20 +273,24 @@ export function renderExpansion() {
   botonesComprar.forEach(btn => {
     btn.addEventListener('click', (e) => {
       if (!state.personajeData) {
-        mostrarAlerta("ERROR", "Debes cargar un personaje en el menú principal primero.", "error");
+        mostrarAlerta(t('expansion.alerta_error_titulo'), t('expansion.alerta_error_pj'), "error");
         return;
       }
 
       const itemId = e.currentTarget.getAttribute('data-id');
       const item = expansionKits[itemId] || queenbeeKits[itemId];
       if (!item) {
-        mostrarAlerta("ERROR", "No se encontro el item seleccionado.", "error");
+        mostrarAlerta(t('expansion.alerta_error_titulo'), t('expansion.alerta_error_item'), "error");
         return;
       }
       let currentScrip = parseInt(state.personajeData.equipo.scrip) || 0;
 
       if (currentScrip < item.costo) {
-        mostrarAlerta("FONDOS INSUFICIENTES", `Necesitas ${item.costo} SCRIP para adquirir esto. Tienes ${currentScrip}.`, "error");
+        mostrarAlerta(
+          t('expansion.alerta_fondos_titulo'), 
+          `${t('expansion.alerta_fondos_msg1')}${item.costo}${t('expansion.alerta_fondos_msg2')}${currentScrip}.`, 
+          "error"
+        );
         return;
       }
 
@@ -311,16 +316,22 @@ export function renderExpansion() {
             // Actualizar Interfaz (HUD)
             container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
             
-            mostrarAlerta("SUMINISTRO AUTORIZADO", `${item.titulo} ha sido añadido a tu inventario. Costo: -${item.costo} SCRIP.`);
+            mostrarAlerta(
+              t('expansion.alerta_compra_titulo'), 
+              `${item.titulo}${t('expansion.alerta_compra_msg1')}${item.costo} SCRIP.`
+            );
           } else {
-            mostrarAlerta("ERROR DE SINCRONIZACIÓN", "No se pudo guardar la compra en la base de datos.", "error");
+            mostrarAlerta(t('expansion.alerta_error_sync'), t('expansion.alerta_error_db'), "error");
           }
         });
       } else {
         // Fallback si estás probando en navegador normal
         setPersonajeActivo(state.personajeActivoId, state.personajeData);
         container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
-        mostrarAlerta("SUMINISTRO AUTORIZADO (MODO WEB)", `${item.titulo} añadido temporalmente.`);
+        mostrarAlerta(
+          t('expansion.alerta_compra_web'), 
+          `${item.titulo}${t('expansion.alerta_compra_web_msg')}`
+        );
       }
     });
   });

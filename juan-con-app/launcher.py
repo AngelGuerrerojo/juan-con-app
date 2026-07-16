@@ -145,8 +145,11 @@ class LauncherInstitucional(tk.Tk):
     def abrir_aplicacion(self):
         if os.path.exists(NOMBRE_CLIENTE):
             subprocess.Popen([NOMBRE_CLIENTE])
-        self.destroy() # Cierra la ventanita retro
-        sys.exit()
+        else:
+            print("No se encontró el cliente offline.")
+        
+        # Le decimos a Tkinter que cierre la app principal de forma segura
+        self.after(0, self.destroy)
 
 if __name__ == "__main__":
     app = LauncherInstitucional()

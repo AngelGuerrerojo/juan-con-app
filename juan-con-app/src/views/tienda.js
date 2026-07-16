@@ -3,6 +3,7 @@ import { navegar } from '../main.js';
 import { state, setPersonajeActivo } from '../store.js';
 import { tiendaItems } from '../utils/tiendaData.js';
 import { mostrarAlerta } from '../utils/alerts.js';
+import { t } from '../utils/i18n.js'; // <-- Importación del traductor
 
 export function renderTienda() {
   const container = document.createElement('div');
@@ -12,9 +13,9 @@ export function renderTienda() {
   if (!state.personajeActivoId || !state.personajeData) {
     container.innerHTML = `
       <div class="container text-center mt-5 pt-5">
-        <h2 class="text-danger" style="font-family: 'Anton', sans-serif; font-size: 4rem;">ACCESO DENEGADO</h2>
-        <p class="text-white-50" style="font-family: 'Space Mono', monospace;">Debes seleccionar o crear un expediente operativo en el menú principal para acceder a la red de suministros.</p>
-        <button id="btn-volver" class="btn btn-outline-light mt-3" style="font-family: 'Space Mono', monospace;">[ VOLVER AL MENÚ ]</button>
+        <h2 class="text-danger" style="font-family: 'Anton', sans-serif; font-size: 4rem;">${t('tienda.acceso_denegado')}</h2>
+        <p class="text-white-50" style="font-family: 'Space Mono', monospace;">${t('tienda.acceso_msg')}</p>
+        <button id="btn-volver" class="btn btn-outline-light mt-3" style="font-family: 'Space Mono', monospace;">${t('tienda.btn_volver')}</button>
       </div>
     `;
     container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
@@ -25,7 +26,7 @@ export function renderTienda() {
   const d = state.personajeData;
   let currentScrip = parseInt(d.equipo?.scrip) || 0;
   let currentKP = parseInt(d.equipo?.kitPoints) || 0;
-  const nombrePersonaje = d.basic?.nombre || "DESCONOCIDO";
+  const nombrePersonaje = d.basic?.nombre || t('tienda.desconocido');
 
   // CSS de la Tienda Multiestilo
   const style = document.createElement('style');
@@ -110,27 +111,27 @@ export function renderTienda() {
 
   let html = `
     <div class="container mt-4" style="max-width: 1100px;">
-      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">[ REGRESAR AL MENÚ ]</button>
+      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">${t('tienda.btn_volver')}</button>
       
       <div class="d-flex justify-content-between align-items-end mb-3" style="border-bottom: 4px solid #ec407a; padding-bottom: 10px;">
-        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9; color: #ec407a;">RED DE<br>SUMINISTROS</h1>
+        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9; color: #ec407a;">${t('tienda.titulo')}</h1>
         <div style="font-family: 'Space Mono', monospace; font-size: 0.8rem; text-align: right; max-width: 350px; color: #aaa;">
-          Commissary access granted. All transactions are monitored. Praise CASTLE.
+          ${t('tienda.subtitulo')}
         </div>
       </div>
 
       <div class="character-hud d-flex justify-content-between align-items-center mb-5 p-3" style="background: rgba(0,0,0,0.6); border: 1px solid #555; border-left: 4px solid #ec407a;">
         <div>
-          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">AGENTE ACTIVO:</span>
+          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('tienda.agente_activo')}</span>
           <strong style="font-family: 'Anton'; font-size: 1.3rem; color: #fff; margin-left: 10px; letter-spacing: 1px;">${nombrePersonaje}</strong>
         </div>
         <div class="d-flex gap-4">
           <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">SCRIP DISPONIBLE:</span> 
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('tienda.scrip')}</span> 
             <strong id="display-scrip" style="color: #00e676; font-size: 1.4rem; margin-left: 5px;">${currentScrip}</strong>
           </div>
           <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">KIT POINTS:</span> 
+            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('tienda.kp')}</span> 
             <strong id="display-kp" style="color: #4fc3f7; font-size: 1.4rem; margin-left: 5px;">${currentKP}</strong>
           </div>
         </div>
@@ -175,7 +176,7 @@ export function renderTienda() {
                 ${item.desc}
               </p>
               <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-seccion="${seccionKey}" data-id="${itemKey}" style="background: transparent; font-family: 'Space Mono', monospace;">
-                [ ADQUIRIR ]
+                ${t('tienda.btn_adquirir')}
               </button>
             </div>
           </div>
@@ -200,7 +201,11 @@ export function renderTienda() {
       const item = tiendaItems[seccionId].items[itemId];
 
       if (currentScrip < item.costo) {
-        mostrarAlerta("FONDOS INSUFICIENTES", `Necesitas ${item.costo} SCRIP. Tienes ${currentScrip}.`, "error");
+        mostrarAlerta(
+          t('tienda.alerta_fondos_titulo'), 
+          `${t('tienda.alerta_fondos_msg1')}${item.costo}${t('tienda.alerta_fondos_msg2')}${currentScrip}.`, 
+          "error"
+        );
         return;
       }
 
@@ -224,13 +229,19 @@ export function renderTienda() {
       if (window.pywebview) {
         window.pywebview.api.guardar_personaje(d).then(respuesta => {
           if (respuesta.status === 'success') {
-            mostrarAlerta("COMPRA APROBADA", `[${item.titulo}] añadido a tu inventario.\nCosto: -${item.costo} SCRIP.`);
+            mostrarAlerta(
+              t('tienda.alerta_compra_titulo'), 
+              `[${item.titulo}${t('tienda.alerta_compra_msg1')}${item.costo} SCRIP.`
+            );
           } else {
-            mostrarAlerta("ERROR", "No se pudo guardar la compra en la base de datos.", "error");
+            mostrarAlerta(t('tienda.alerta_error_titulo'), t('tienda.alerta_error_msg'), "error");
           }
         });
       } else {
-        mostrarAlerta("COMPRA APROBADA (MODO WEB)", `[${item.titulo}] adquirido. Guardado en memoria RAM.`);
+        mostrarAlerta(
+          t('tienda.alerta_compra_web'), 
+          `[${item.titulo}${t('tienda.alerta_compra_web_msg')}`
+        );
       }
     });
   });

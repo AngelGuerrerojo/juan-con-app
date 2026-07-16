@@ -2,7 +2,7 @@ import videoUrl from './assets/RUNNING SKELETON-GREEN SCREEN.mp4';
 import audioUrl from './assets/Bad To The Bone Riff Sound Effect.mp3';
 
 const HOUR_MS = 60 * 60 * 1000;
-const EVENT_CHANCE = 0.05;
+const EVENT_CHANCE = 0.10;
 const EVENT_DURATION_MS = 5000;
 
 let active = false;

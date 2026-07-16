@@ -1,7 +1,9 @@
+// src/views/cursedItems.js
 import { navegar } from '../main.js';
 import { cursedItemsData } from '../utils/cursedData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import { reproducirMahoraga } from '../assets/mahoraga-audio.js';
+import { t } from '../utils/i18n.js'; // <-- Importación del traductor
 
 export function renderCursedItems() {
   const container = document.createElement('div');
@@ -49,7 +51,7 @@ export function renderCursedItems() {
 
   container.innerHTML += `
     <div class="container-fluid">
-      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4">[ REGRESAR ]</button>
+      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4">${t('cursed.btn_volver')}</button>
       
       <button id="btn-mahoraga" class="easter-btn" type="button" aria-label="Easter egg"></button>
 
@@ -62,10 +64,10 @@ export function renderCursedItems() {
         <!-- COLUMNA CENTRAL (Solo Inventario de Efectos) -->
         <div class="col-lg-6 col-md-4">
           <div class="center-panel">
-            <h4 style="font-family: 'Bebas Neue'; color: #ff4444; text-align: center; margin-bottom: 20px; font-size: 2.5rem;">CURSED ITEM</h4>
+            <h4 style="font-family: 'Bebas Neue'; color: #ff4444; text-align: center; margin-bottom: 20px; font-size: 2.5rem;">${t('cursed.titulo')}</h4>
             
             <!-- LISTA DE EFECTOS -->
-            <h5 class="mt-3" style="font-family: 'Bebas Neue'; color: #fff; font-size: 1.5rem;">UNIQUE EFFECTS SELECCIONADOS:</h5>
+            <h5 class="mt-3" style="font-family: 'Bebas Neue'; color: #fff; font-size: 1.5rem;">${t('cursed.lista_seleccionados')}</h5>
             <ul id="selected-list" class="selected-list"></ul>
           </div>
         </div>
@@ -86,10 +88,10 @@ export function renderCursedItems() {
           ${group.titulo}
         </h5>
         <p style="font-size: 0.7rem; color: #888; font-style: italic; line-height: 1.2; margin-bottom: 5px;">
-          <strong>Appearance:</strong> ${group.appearance}
+          <strong>${t('cursed.apariencia')}</strong> ${group.appearance}
         </p>
         <p style="font-size: 0.7rem; color: #888; font-style: italic; line-height: 1.2; margin-bottom: 12px; border-bottom: 1px solid ${group.color}; padding-bottom: 8px;">
-          <strong>Curse:</strong> ${group.curse}
+          <strong>${t('cursed.maldicion')}</strong> ${group.curse}
         </p>
         
         ${group.items.map(item => `

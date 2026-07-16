@@ -9,6 +9,7 @@ import {
 } from '../utils/cainData.js';
 import { state, setPersonajeActivo } from '../store.js';
 import imgDefaultAvatar from '../assets/exorcist.png';
+import { reproducirMahoraga } from '../assets/mahoraga-audio.js';
 import { mostrarAlerta, mostrarConfirmacion } from '../utils/alerts.js';
 
 // --- IMPORTACIÓN DEL MOTOR DE IDIOMAS ---
@@ -181,6 +182,31 @@ export function renderPersonaje() {
               <input id="categoria" class="w-100 cain-input-raw text-center fw-bold fs-4" type="number" min="1" max="5" value="1" style="color: #ec407a !important; border-bottom-color: #ec407a !important;">
             </div>
           </div>
+          
+          <!-- NUEVA SECCIÓN DE DATOS BIOGRÁFICOS -->
+          <div class="row g-4 mt-1">
+            <div class="col-md-3">
+              <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">SEXO / GÉNERO:</label>
+              <input id="sexo" class="w-100 cain-input-raw" type="text" placeholder="...">
+            </div>
+             <div class="col-md-2">
+              <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">ALTURA:</label>
+              <input id="altura" class="w-100 cain-input-raw" type="text" placeholder="...">
+            </div>
+            <div class="col-md-2">
+              <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">PESO:</label>
+              <input id="peso" class="w-100 cain-input-raw" type="text" placeholder="...">
+            </div>
+            <div class="col-md-3">
+              <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">CABELLO:</label>
+              <input id="cabello" class="w-100 cain-input-raw" type="text" placeholder="...">
+            </div>
+            <div class="col-md-2">
+              <label class="text-white-50" style="font-family:'Space Mono', monospace; font-size:0.8rem;">OJOS:</label>
+              <input id="ojos" class="w-100 cain-input-raw" type="text" placeholder="...">
+            </div>
+          </div>
+
           <div class="expediente-box mb-4 mt-4">
             <div class="row g-4 align-items-center">
               <div class="col-md-8">
@@ -715,6 +741,25 @@ export function renderPersonaje() {
     
     if (blasfemiasData[v]) {
       logoDiv.innerHTML = `<img src="${blasfemiasData[v].logo}" style="width:100%; height:100%; object-fit:cover;">`;
+      logoDiv.style.cursor = (v === 'BIND' ? 'pointer' : 'default');
+      logoDiv.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease';
+      logoDiv.title = (v === 'BIND' ? 'Reproducir audio de Mahoraga' : '');
+      logoDiv.onclick = null;
+      logoDiv.onmouseenter = null;
+      logoDiv.onmouseleave = null;
+      if (v === 'BIND') {
+        logoDiv.onclick = () => reproducirMahoraga();
+        logoDiv.onmouseenter = () => {
+          logoDiv.style.transform = 'scale(1.05)';
+          logoDiv.style.boxShadow = '0 0 12px rgba(236, 64, 122, 0.6)';
+          logoDiv.style.borderColor = '#ec407a';
+        };
+        logoDiv.onmouseleave = () => {
+          logoDiv.style.transform = 'none';
+          logoDiv.style.boxShadow = 'none';
+          logoDiv.style.borderColor = '';
+        };
+      }
       infoDiv.style.display = 'block';
       infoDiv.querySelector('.desc-b').textContent = blasfemiasData[v].descripcionBase;
       const pasivaRaw = blasfemiasData[v].pasiva;
@@ -943,6 +988,14 @@ export function renderPersonaje() {
     container.querySelector('#edad').value = '';
     container.querySelector('#faccion').value = '';
     container.querySelector('#categoria').value = 1;
+    
+    // Limpiar nuevos campos
+    container.querySelector('#sexo').value = '';
+    container.querySelector('#altura').value = '';
+    container.querySelector('#peso').value = '';
+    container.querySelector('#cabello').value = '';
+    container.querySelector('#ojos').value = '';
+
     container.querySelector('#descripcion').value = '';
     actualizarPreviewFoto('');
     selB1.value = ""; updateLogoYTextos(selB1, '#logoBlasfemia1', '#infoBlasfemia1');
@@ -955,14 +1008,25 @@ export function renderPersonaje() {
       container.querySelector('#edad').value = d.basic.edad || '';
       container.querySelector('#faccion').value = d.basic.faccion || '';
       container.querySelector('#categoria').value = d.basic.categoria || 1;
+      
+      // Rellenar nuevos campos
+      container.querySelector('#sexo').value = d.basic.sexo || '';
+      container.querySelector('#altura').value = d.basic.altura || '';
+      container.querySelector('#peso').value = d.basic.peso || '';
+      container.querySelector('#cabello').value = d.basic.cabello || '';
+      container.querySelector('#ojos').value = d.basic.ojos || '';
+
       container.querySelector('#descripcion').value = d.basic.descripcion || '';
       actualizarPreviewFoto(d.basic.foto || '');
     }
     
     if(d.atributos) {
       const inputs = ['fuerza', 'agilidad', 'percepcion', 'voluntad', 'interfacing', 'investigation', 'surveillance', 'negotiation', 'authority', 'connection'];
-      const dbKeys = ['Force', 'Conditioning', 'Coordination', 'Covert', 'Interfacing', 'Investigation', 'Surveillance', 'Negotiation', 'Authority', 'Connection'];
-      inputs.forEach((id, idx) => container.querySelector(`#${id}`).value = d.atributos[dbKeys[idx]] || 0);
+      const dbKeys = ['force', 'conditioning', 'coordination', 'covert', 'interfacing', 'investigation', 'surveillance', 'negotiation', 'authority', 'connection'];
+      inputs.forEach((id, idx) => {
+          const val = d.atributos[dbKeys[idx]] || d.atributos[dbKeys[idx].charAt(0).toUpperCase() + dbKeys[idx].slice(1)];
+          container.querySelector(`#${id}`).value = val || 0;
+      });
     }
 
     if(d.blasfemias) {
@@ -1048,21 +1112,29 @@ export function renderPersonaje() {
         edad: container.querySelector('#edad').value,
         faccion: container.querySelector('#faccion').value,
         categoria: container.querySelector('#categoria').value,
+        
+        // Recolectar nuevos campos
+        sexo: container.querySelector('#sexo').value,
+        altura: container.querySelector('#altura').value,
+        peso: container.querySelector('#peso').value,
+        cabello: container.querySelector('#cabello').value,
+        ojos: container.querySelector('#ojos').value,
+
         descripcion: container.querySelector('#descripcion').value,
         foto: fotoActualDataUrl
       },
       atributos: {
         ...(state.personajeData?.atributos || {}),
-        Force: container.querySelector('#fuerza').value,
-        Conditioning: container.querySelector('#agilidad').value,
-        Coordination: container.querySelector('#percepcion').value,
-        Covert: container.querySelector('#voluntad').value,
-        Interfacing: container.querySelector('#interfacing').value,
-        Investigation: container.querySelector('#investigation').value,
-        Surveillance: container.querySelector('#surveillance').value,
-        Negotiation: container.querySelector('#negotiation').value,
-        Authority: container.querySelector('#authority').value,
-        Connection: container.querySelector('#connection').value
+        force: container.querySelector('#fuerza').value,
+        conditioning: container.querySelector('#agilidad').value,
+        coordination: container.querySelector('#percepcion').value,
+        covert: container.querySelector('#voluntad').value,
+        interfacing: container.querySelector('#interfacing').value,
+        investigation: container.querySelector('#investigation').value,
+        surveillance: container.querySelector('#surveillance').value,
+        negotiation: container.querySelector('#negotiation').value,
+        authority: container.querySelector('#authority').value,
+        connection: container.querySelector('#connection').value
       },
       blasfemias: {
         ...(state.personajeData?.blasfemias || {}),

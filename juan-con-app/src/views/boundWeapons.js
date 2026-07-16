@@ -1,6 +1,7 @@
 import { navegar } from '../main.js';
 import { boundWeaponsData } from '../utils/weaponData.js';
 import { state, setPersonajeActivo } from '../store.js';
+import { t } from '../utils/i18n.js'; // <-- Importación del traductor
 
 export function renderBoundWeapons() {
   const container = document.createElement('div');
@@ -35,7 +36,7 @@ export function renderBoundWeapons() {
   // ESTRUCTURA DE 3 COLUMNAS
   container.innerHTML += `
     <div class="container-fluid">
-      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4">[ REGRESAR ]</button>
+      <button id="btn-volver" class="btn btn-sm btn-outline-light mb-4">${t('bound.btn_volver')}</button>
       
       <div class="row">
         <div class="col-lg-3 col-md-4">
@@ -44,16 +45,16 @@ export function renderBoundWeapons() {
 
         <div class="col-lg-6 col-md-4">
           <div class="center-panel">
-            <h4 style="font-family: 'Bebas Neue'; color: #ec407a; text-align: center; margin-bottom: 20px; font-size: 2rem;">EXHIBIDOR DE ARMA</h4>
+            <h4 style="font-family: 'Bebas Neue'; color: #ec407a; text-align: center; margin-bottom: 20px; font-size: 2rem;">${t('bound.titulo')}</h4>
             
-            <input type="text" id="arma-nombre" class="form-control bg-dark text-white mb-3" placeholder="Nombre del Arma" value="${d.boundWeapon?.nombre || ''}" style="border-color: #555;">
+            <input type="text" id="arma-nombre" class="form-control bg-dark text-white mb-3" placeholder="${t('bound.placeholder_nombre')}" value="${d.boundWeapon?.nombre || ''}" style="border-color: #555;">
             
             <div id="image-preview">
-               <span>[ SUBIR FOTO DEL ARMA ]</span>
+               <span>${t('bound.subir_foto')}</span>
             </div>
             <input type="file" id="file-upload" class="form-control bg-dark text-white" accept="image/*" style="border-color: #555;">
             
-            <h5 class="mt-5" style="font-family: 'Bebas Neue'; color: #fff; font-size: 1.5rem;">LISTA DE BOUNDS SELECCIONADOS:</h5>
+            <h5 class="mt-5" style="font-family: 'Bebas Neue'; color: #fff; font-size: 1.5rem;">${t('bound.lista_seleccionados')}</h5>
             <ul id="selected-list" class="selected-list"></ul>
           </div>
         </div>
@@ -70,7 +71,7 @@ export function renderBoundWeapons() {
     return `
       <div class="group-block" style="border-color: ${group.color}; box-shadow: 0 0 10px ${group.color}33;">
         <h5 style="color: ${group.color}; font-family: 'Bebas Neue'; margin-bottom: 12px; border-bottom: 1px solid ${group.color}; padding-bottom: 5px;">
-          ENHANCEMENT SET
+          ${t('bound.enhancement_set')}
         </h5>
         ${group.items.map(item => `
           <div class="card-item">
@@ -79,7 +80,7 @@ export function renderBoundWeapons() {
               <input type="checkbox" class="bound-checkbox" data-id="${item.id}" data-nombre="${item.nombre}" data-efecto="${item.efecto}" ${d.boundWeapon?.mejoras?.[item.id] ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer;">
             </div>
             <div style="font-size: 0.75rem; color: #aaa; margin-bottom: 6px;">
-              COST: ${item.costo} ${item.req ? ' | REQ: ' + item.req : ''}
+              ${t('bound.costo')} ${item.costo} ${item.req ? '| ' + t('bound.req') + ' ' + item.req : ''}
             </div>
             <div style="font-size: 0.85rem; color: #ddd; font-style: italic; line-height: 1.3;">
               ${item.efecto}

@@ -8,6 +8,9 @@ import { renderBoundWeapons } from './views/boundWeapons.js';
 import { renderCursedItems } from './views/cursedItems.js';
 import { initRandomEasterEgg, cleanupRandomEasterEgg } from './easterEgg.js';
 
+// --- 1. IMPORTAR EL TRADUCTOR ---
+import { t } from './utils/i18n.js';
+
 const app = document.getElementById('app');
 
 export function navegar(vista) {
@@ -31,12 +34,12 @@ export function navegar(vista) {
       break;
     
      case 'tienda':
-      document.body.style.backgroundColor = "#000"; // Fondo oscuro básico
+      document.body.style.backgroundColor = "#000"; 
       app.appendChild(renderTienda());
       break;
       
     case 'expansion':
-      document.body.style.backgroundColor = "#000"; // Puedes cambiar esto si quieres un fondo específico
+      document.body.style.backgroundColor = "#000"; 
       app.appendChild(renderExpansion());
       break;
      
@@ -54,6 +57,18 @@ export function navegar(vista) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // 1. Traducir botón de quejas
+  const spanQuejas = document.querySelector('.quejas-widget span'); 
+  if (spanQuejas) {
+    spanQuejas.textContent = t('global.btn_quejas');
+  }
+
+  // 2. Traducir texto del intro (Usando el ID real)
+  const txtIntro = document.getElementById('click-mensaje');
+  if (txtIntro) {
+    txtIntro.textContent = t('global.texto_intro');
+  }
+
   navegar('menu');
   initRandomEasterEgg();
 });
