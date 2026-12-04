@@ -4,8 +4,7 @@ import { navegar } from '../main.js';
 export function renderBoot() {
   const container = document.createElement('div');
   container.className = 'boot-sequence';
-  
-  // Estilos CRT y Terminal Hacker
+
   const style = document.createElement('style');
   style.innerHTML = `
     .boot-sequence {
@@ -68,7 +67,7 @@ export function renderBoot() {
     .cain-ascii {
       white-space: pre;
       font-weight: bold;
-      font-size: 6px; /* Más pequeño para que quepa este mega diseño */
+      font-size: 6px; 
       line-height: 6px;
       margin-bottom: 20px;
       color: #39ff14;

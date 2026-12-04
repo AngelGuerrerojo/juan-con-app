@@ -13,7 +13,6 @@ export function cambiarIdioma(nuevoIdioma) {
   if (diccionarios[nuevoIdioma]) {
     idiomaActual = nuevoIdioma;
     localStorage.setItem('juancon_idioma', nuevoIdioma);
-    // Recargamos la página para que se apliquen los nuevos textos
     window.location.reload(); 
   }
 }

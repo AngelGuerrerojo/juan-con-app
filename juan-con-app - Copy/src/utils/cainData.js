@@ -1,8 +1,6 @@
 // src/utils/cainData.js
 
-// ============================================================================
-// 1. IMPORTACIÓN DE ASSETS (LOGOS DE BLASFEMIAS) Y TRADUCTOR
-// ============================================================================
+import { compilarDatos } from './modLoader.js';
 import { obtenerIdiomaActual } from './i18n.js';
 import imgBind from '../assets/imgBind.png';
 import imgEdit from '../assets/imgEdit.png';
@@ -23,7 +21,7 @@ import imgArdence from '../assets/imgArdence.webp';
 
 const l = obtenerIdiomaActual();
 
-export const expansionKits = {
+let internalExpansionKits = {
 
   // --- KITS BASE / POSESIONES ---
 
@@ -116,7 +114,7 @@ export const expansionKits = {
   }
 };
 // --- BLASFEMIAS ---
-export const blasfemiasData = {
+let internalBlasfemiasData = {
 
   "TENSION": {
     logo: imgTension,
@@ -343,10 +341,7 @@ export const blasfemiasData = {
   },
 };
 
-// ============================================================================
-// 3. DIRECTIVAS OPERATIVAS (AGENDAS)
-// ============================================================================
-export const agendas = {
+let internalAgendas = {
   "BEAST": {
     name: l === 'es' ? "AGENDA // BESTIA" : "AGENDA // BEAST",
     items: [l === 'es' ? "Métete en una pelea." : "Get into a fight."],
@@ -574,10 +569,7 @@ export const agendas = {
   },
 };
 
-// ============================================================================
-// 8. SIN MARKS (MARCAS DE PECADO)
-// ============================================================================
-export const sinMarks = {
+let internalSinMarks = {
   "EYES": {
     titulo: l === 'es' ? "1. OJOS" : "1. EYES",
     apariencia: l === 'es' ? "Esclerótica negra o alterada, iris blanco, pupila dividida, hendida o duplicada." : "Black or altered sclera, white iris, split, slit, or duplicate pupil.",
@@ -640,10 +632,7 @@ export const sinMarks = {
   }
 };
 
-// ============================================================================
-// 4. VÍNCULO CON VIRTUDES (OPTATIVO)
-// ============================================================================
-export const virtudesData = {
+let internalVirtudesData = {
   "JUSTICE": {
     titulo: l === 'es' ? "EL VERDUGO" : "THE EXECUTIONER",
     color: "#ec407a",
@@ -741,10 +730,7 @@ export const virtudesData = {
 
 };
 
-// ============================================================================
-// 9. QUIRKS (MODIFICADORES DE BLASFEMIAS)
-// ============================================================================
-export const quirksData = {
+let internalQuirksData = {
   "TENSION": [
     {
       titulo: l === 'es' ? "ALMA DE PLOMO" : "LEAD SOUL",
@@ -773,7 +759,26 @@ export const quirksData = {
     {
       titulo: l === 'es' ? "HORNO DE VACÍO" : "VOID FURNACE",
       reemplaza: "Inner Furnace",
-      descripcion: l === 'es' ? "Tus poderes se enfocan en el frío al final del universo, el vacío insondable de la entropía. Palidez: Siempre estás frío al tacto y no puedes calentarte. No puedes sufrir efectos negativos o daño debido al clima frío o la temperatura (incluso frío extremo), pero aún lo sientes. Restas 1 de todas tus tiradas de descanso si el área donde estás descansando no es cálida. Afinidad al Vacío: Ningún poder que tomes puede producir calor jamás. Surgir del Abismo: Tus poderes de esta blasfemia aumentan en potencia cuanto más cerca estés de la muerte. Ganan +1 CAT en todas las capacidades si tienes una lesión, otro +1 CAT si tienes dos o más, y otro +1 CAT si otro exorcista ha muerto en esta misión. Colapso: Si mueres, tu cuerpo se congela instantáneamente y comienza a colapsar en un no-espacio. Tocarlo sin protección puede infligir daño increíble por el frío (alrededor de 3-4 de estrés). Requerirá remoción especial por CAIN, por lo tanto, tus compatriotas no pueden recuperarlo. Reemplaza Fury con MATERIA NEGRA (Instantáneo, Largo): Dispersas calor instantáneamente en un área, creando un flash freeze mortal en una ubicación en rango con un área de explosión de hasta CAT. Esto inflige daño a todo lo vivo en el área y congela instantáneamente líquidos y entornos, causando daño. Tira PSYCHE para sus efectos, y solo gasta una explosión de psique en caso de éxito. Cuando usas este poder, puedes infligir 1 de estrés irreducible pero no letal sobre ti mismo para ganar +1D en la tirada mientras tu cuerpo se congela parcialmente. Si lo haces, aumenta el estrés no letal sufrido la próxima vez que uses este poder en +1. Este efecto se acumula pero se reinicia al descansar. Reemplaza Sabre con NIHIL (Instantáneo, Cuerpo a cuerpo): Al colocar tus palmas hacia afuera, liberas una fuerza aniquiladora aterradora al alcance de la mano que afecta un área base de 1/2 CAT inmediatamente adyacente a ti. Tira PSYCHE para sus efectos, y solo gasta una explosión de psique en caso de éxito. Esta fuerza es tremenda pero lenta, lo que le da lo siguiente: Gana +2D al tirar para atravesar objetivos inmóviles (vivos o no vivos), paredes, construcciones o objetos inanimados. A menos que te prepare otro exorcista, usar este poder cuando una tirada es arriesgada siempre es difícil." : "Your powers focus on the cold at the end of the universe, the fathomless emptiness of entropy. Pallor: You are always cold to the touch and can't be warmed up. You can't suffer negative effects or harm due to cold weather or temperature (even extreme cold), but you still feel it. You subtract 1 from all your resting rolls if the area where you are resting isn't warm. Void Affinity: No power you take can ever produce heat. Rise from Abyss: Your powers from this blasphemy increase in potency increase the closer you are to death. They gain +1 CAT in all capabilities if you have an injury, a further +1 CAT if you have two or more, and a further +1 CAT if another exorcist has died this mission. Collapse: If you die, your body snap freezes and begins collapsing into a non-space. Touching it without protection can inflict incredible harm from the cold (around 3-4 stress). It will require special removal by CAIN, therefore it cannot be recovered by your compatriots. Replace Fury with BLACK MATTER (Instant Long): You instantly disperse heat in an area, creating a killing flash freeze at a location in range with a blast area up to CAT. This inflicts harm on anything living in the area and instantly freezes liquids and environments, causing damage. Roll PSYCHE for its effects, and only spend a psyche burst on success. When you use this power, you may inflict 1 nonlethal but irreducible stress on yourself to gain +1D on the roll as your body partly freezes over. If you do, increase the nonlethal stress suffered the next time you use this power by +1. This effect stacks but resets when you rest. Replace Sabre with NIHIL (Instant, Melee): By placing your palms outwards, you release a terrifying annihilative force at hand's reach affecting a base 1/2 CAT area immediately adjacent to you. Roll PSYCHE for its effects, and only spend a psyche burst on success. This force is tremendous but slow, giving it the following: It gains +2D when rolling to blast through immobile targets (living or nonliving), walls, constructions, or inanimate objects. Unless you are set up by another exorcist, using this power when a roll is risky is always hard."
+      descripcion: l === 'es' 
+        ? "Tus poderes se enfocan en el frío al final del universo, el vacío insondable de la entropía. Esto cambia lo siguiente:<br><br><b>Palidez:</b> Siempre estás frío al tacto y no puedes calentarte. No puedes sufrir efectos negativos o daño debido al clima frío o la temperatura (incluso frío extremo), pero aún lo sientes. Restas 1 de todas tus tiradas de descanso si el área donde estás descansando no es cálida.<br><br><b>Afinidad al Vacío:</b> Ningún poder que tomes puede producir calor jamás.<br><br><b>Surgir del Abismo:</b> Tus poderes de esta blasfemia aumentan en potencia cuanto más cerca estés de la muerte. Ganan +1 CAT en todas las capacidades si tienes una lesión, otro +1 CAT si tienes dos o más, y otro +1 CAT si otro exorcista ha muerto en esta misión.<br><br><b>Colapso:</b> Si mueres, tu cuerpo se congela instantáneamente y comienza a colapsar en un no-espacio. Tocarlo sin protección puede infligir daño increíble por el frío (alrededor de 3-4 de estrés). Requerirá remoción especial por CAIN, por lo tanto, tus compatriotas no pueden recuperarlo."
+        : "Your powers focus on the cold at the end of the universe, the fathomless emptiness of entropy. This changes the following:<br><br><b>Pallor:</b> You are always cold to the touch and can't be warmed up. You can't suffer negative effects or harm due to cold weather or temperature (even extreme cold), but you still feel it. You subtract 1 from all your resting rolls if the area where you are resting isn't warm.<br><br><b>Void Affinity:</b> No power you take can ever produce heat.<br><br><b>Rise from Abyss:</b> Your powers from this blasphemy increase in potency increase the closer you are to death. They gain +1 CAT in all capabilities if you have an injury, a further +1 CAT if you have two or more, and a further +1 CAT if another exorcist has died this mission.<br><br><b>Collapse:</b> If you die, your body snap freezes and begins collapsing into a non-space. Touching it without protection can inflict incredible harm from the cold (around 3-4 stress). It will require special removal by CAIN, therefore it cannot be recovered by your compatriots.",
+      habilidadesPermitidas: [
+        l === 'es' 
+          ? "BLACK MATTER (Instantáneo, Largo): Dispersas calor instantáneamente en un área, creando un flash freeze mortal en una ubicación en rango con un área de explosión de hasta 1/2 CAT. Esto inflige daño a todo lo vivo en el área y congela instantáneamente líquidos y entornos, causando daño. Tira PSYCHE para sus efectos, y solo gasta una explosión de psique en caso de éxito. Cuando usas este poder, puedes infligir 1 de estrés irreducible pero no letal sobre ti mismo para ganar +1D en la tirada mientras tu cuerpo se congela parcialmente. Si lo haces, aumenta el estrés no letal sufrido la próxima vez que uses este poder en +1. Este efecto se acumula pero se reinicia al descansar."
+          : "BLACK MATTER (Instant, Long): You instantly disperse heat in an area, creating a killing flash freeze at a location in range with a blast area up to 1/2 CAT. This inflicts harm on anything living in the area and instantly freezes liquids and environments, causing damage. Roll PSYCHE for its effects, and only spend a psyche burst on success. When you use this power, you may inflict 1 nonlethal but irreducible stress on yourself to gain +1D on the roll as your body partly freezes over. If you do, increase the nonlethal stress suffered the next time you use this power by +1. This effect stacks but resets when you rest.",
+        l === 'es'
+          ? "NIHIL (Instantáneo, Cuerpo a cuerpo): Al colocar tus palmas hacia afuera, liberas una fuerza aniquiladora aterradora al alcance de la mano que afecta un área base de 1/2 CAT inmediatamente adyacente a ti. Tira PSYCHE para sus efectos, y solo gasta una explosión de psique en caso de éxito. Esta fuerza es tremenda pero lenta, lo que le da lo siguiente: Gana +2D al tirar para atravesar objetivos inmóviles (vivos o no vivos), paredes, construcciones o objetos inanimados. A menos que te prepare otro exorcista, usar este poder cuando una tirada es arriesgada siempre es difícil."
+          : "NIHIL (Instant, Melee): By placing your palms outwards, you release a terrifying annihilative force at hand's reach affecting a base 1/2 CAT area immediately adjacent to you. Roll PSYCHE for its effects, and only spend a psyche burst on success. This force is tremendous but slow, giving it the following: It gains +2D when rolling to blast through immobile targets (living or nonliving), walls, constructions, or inanimate objects. Unless you are set up by another exorcist, using this power when a roll is risky is always hard.",
+        l === 'es' 
+          ? "HELL (Hasta Descansar, Transmutar, Adyacente): Vierte energía en el suelo (área CAT+2). Elige Cocer a fuego lento, Escalfar o Hervir (mortal, inflige 2 de estrés). Puede agrietar vidrio/hervir agua." 
+          : "HELL (Until Rest, Transmute, Adjacent): Dump energy into the ground (CAT+2 area). Choose Simmer, Poach, or Boil (deadly, deals 2 stress). May crack glass/boil water.",
+        l === 'es' 
+          ? "VOID (Instantáneo, Corto): Crea un vacío repentino causando un trueno. Succiona objetos/humanos según su fuerza (Débil, Medio, Fuerte) hasta tamaño CAT. Ensordecedor." 
+          : "VOID (Instant, Short): Create a flash vacuum causing a thunderclap. Sucks in objects/humans based on strength (Weak, Medium, Strong) up to CAT size. Deafening.",
+        l === 'es' 
+          ? "STORM (Toda la cacería, Transmutar, Extremo): Gasta explosiones de Psique para alterar el microclima (área CAT+2, máximo CAT 7). Elige Despejado, Lluvia, Frío, Niebla o Vendaval." 
+          : "STORM (Entire Hunt, Transmute, Extreme): Spend Psyche bursts to alter microclimate (CAT+2 area, max CAT 7). Choose Clear, Rain, Cold, Fog, or Gale."
+      ]
     }
   ],
   "TONGUE": [
@@ -918,3 +923,31 @@ export const quirksData = {
     }
   ]
 };
+
+const modsActivos = JSON.parse(localStorage.getItem('juancon_expansiones') || '[]');
+
+if (modsActivos.length > 0) {
+  const dbCompilada = compilarDatos({
+    expansionKits: internalExpansionKits, 
+    blasfemiasData: internalBlasfemiasData, 
+    agendas: internalAgendas, 
+    sinMarks: internalSinMarks, 
+    virtudesData: internalVirtudesData, 
+    quirksData: internalQuirksData
+  }, modsActivos);
+
+  internalExpansionKits = dbCompilada.expansionKits;
+  internalBlasfemiasData = dbCompilada.blasfemiasData;
+  internalAgendas = dbCompilada.agendas;
+  internalSinMarks = dbCompilada.sinMarks;
+  internalVirtudesData = dbCompilada.virtudesData;
+  internalQuirksData = dbCompilada.quirksData;
+}
+
+// 3. Exportamos las bases de datos YA COMPILADAS
+export const expansionKits = internalExpansionKits;
+export const blasfemiasData = internalBlasfemiasData;
+export const agendas = internalAgendas;
+export const sinMarks = internalSinMarks;
+export const virtudesData = internalVirtudesData;
+export const quirksData = internalQuirksData;

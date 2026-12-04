@@ -15,10 +15,6 @@
     "btn_exportar": "[ EXPORT ]",
     "btn_eliminar": "[ DELETE ]"
   },
-  "global": {
-    "btn_quejas": "COMPLAINTS",
-    "texto_intro": "[ CLICK TO ESTABLISH CONNECTION ]"
-  },
   "cursed": {
     "btn_volver": "[ RETURN ]",
     "titulo": "CURSED ITEM",
@@ -119,5 +115,45 @@
     "enhancement_set": "ENHANCEMENT SET",
     "costo": "COST:",
     "req": "REQ:"
+  },
+  "os": {
+    "icon_dossier": "Dossier",
+    "icon_database": "Database",
+    "icon_expansions": "Expansions",
+    "icon_supply": "Supply",
+    "icon_mods": "Permissions",
+    "start_btn": "start",
+    "admin": "Administrator",
+    "menu_mods": "📦 Content Manager",
+    "menu_config": "⚙️ Control Panel",
+    "menu_fullscreen": "🖥️ Full Screen",
+    "menu_shutdown": "🔴 Shutdown System",
+    "win_dossier": "Character Dossier",
+    "win_database": "CAIN Database",
+    "win_kits": "KITS Manager",
+    "win_supply": "Supply Network",
+    "win_config": "Control Panel",
+    "win_mods": "System Permissions"
+  },
+  "mods": {
+    "titulo": "CONTENT PERMISSIONS",
+    "advertencia_titulo": "SECURITY WARNING:",
+    "advertencia_desc": "Granting permissions to third-party expansion packs will alter the CAIN database. Review author credentials before enabling.",
+    "vacio": "No expansion packs detected in the local directory.",
+    "autor": "Author:",
+    "ver_pagina": "View external documentation",
+    "permitir": "GRANT",
+    "reinicio_req": "* System reboot required",
+    "btn_aplicar": "Apply Permissions & Reboot"
+  },
+  "config": {
+    "lang_title": "Language Options",
+    "lang_desc": "LANGUAGE PREFERENCE:",
+    "access_title": "Visual Accessibility",
+    "access_desc": "Community requested settings to reduce eye strain.",
+    "access_crt": "Disable old monitor lines (CRT Filter)",
+    "update_title": "System Update",
+    "update_desc": "Install local data packages (.zip).",
+    "btn_patch": "[ INSTALL SYSTEM PATCH ]"
   }
 }

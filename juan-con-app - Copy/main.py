@@ -16,7 +16,11 @@ DB_PATH = os.path.join(APPDATA_DIR, 'cain_database.sqlite')
 # NUEVA RUTA: Aquí se extraerán los parches modulares
 PATCH_DIR = os.path.join(APPDATA_DIR, 'frontend_patch')
 
+# NUEVA RUTA: Aquí se guardará la memoria del navegador (localStorage, cookies, etc.)
+WEB_DATA_DIR = os.path.join(APPDATA_DIR, 'web_cache')
+
 os.makedirs(APPDATA_DIR, exist_ok=True)
+os.makedirs(WEB_DATA_DIR, exist_ok=True)
 
 def obtener_ruta_frontend():
     # 1. Primero, verifica si hay un parche instalado en AppData
@@ -464,4 +468,9 @@ if __name__ == '__main__':
         min_size=(900, 600)
     )
     
-    webview.start(debug=False, icon=icon_path)
+    webview.start(
+        debug=False, 
+        icon=icon_path,
+        private_mode=False, 
+        storage_path=WEB_DATA_DIR
+    )

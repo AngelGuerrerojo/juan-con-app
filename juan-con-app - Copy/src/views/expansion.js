@@ -2,244 +2,215 @@
 import { navegar } from '../main.js';
 import { state, setPersonajeActivo } from '../store.js';
 import { mostrarAlerta } from '../utils/alerts.js';
-import imgExpansion from '../assets/expansion.jpeg';
-import { t } from '../utils/i18n.js'; // <-- Importación del traductor
-import { expansionKits } from '../utils/cainData.js'; // <-- Importación directa de los Kits Vanilla
+import { t } from '../utils/i18n.js'; 
+import { expansionKits } from '../utils/cainData.js'; 
 
 export function renderExpansion() {
   const container = document.createElement('div');
-  container.className = 'expansion-view px-3 pb-5';
+  container.className = 'xp-expansion-app';
 
-  // Obtener datos del personaje activo (si existe)
   const pjActivo = state.personajeData;
   const nombrePersonaje = pjActivo?.basic?.nombre || t('expansion.ninguno');
   const scripActual = pjActivo?.equipo?.scrip !== undefined ? parseInt(pjActivo.equipo.scrip) : 0;
   const kpActual = pjActivo?.equipo?.kitPoints !== undefined ? parseInt(pjActivo.equipo.kitPoints) : 0;
 
-  // CSS de la vista (Purgado de estilos Queenbee)
   const style = document.createElement('style');
   style.innerHTML = `
-  
-    .expansion-view { 
-      background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)), url('${imgExpansion}');
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      min-height: 100vh;
-      color: #fff;
+    .xp-expansion-app {
+      background-color: #ece9d8;
+      font-family: Tahoma, 'Segoe UI', sans-serif;
+      color: #000;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
     }
-    .expansion-card {
-      background: rgba(20, 20, 25, 0.8);
-      border: 1px solid #333;
-      border-left: 5px solid #fff;
-      border-radius: 2px;
-      transition: all 0.2s ease;
-      position: relative;
-      overflow: hidden;
+    .xp-fieldset {
+      border: 1px solid #dcd9c6;
+      border-radius: 3px;
+      padding: 15px;
+      margin-bottom: 20px;
+      background: #f5f4ea;
+    }
+    .xp-legend {
+      color: #0055e5;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 0 5px;
+    }
+    .xp-sys-notice {
+      background-color: #fff;
+      border: 1px solid #7a9ea9;
+      padding: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .xp-module-card {
+      background: #fff;
+      border: 2px inset #dcd9c6;
+      padding: 12px;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      position: relative;
     }
-    .expansion-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 4px 4px 0px rgba(255, 255, 255, 0.1);
-      border-left-color: #ec407a;
+    .xp-module-card.red-market {
+      border-color: #c41e06;
+      background: #fff5f5;
     }
-    .expansion-card.red-market {
-      border-left-color: #ff1744;
-      background: rgba(35, 15, 15, 0.8);
-    }
-    .expansion-card.red-market:hover {
-      box-shadow: 4px 4px 0px rgba(255, 23, 68, 0.2);
+    .xp-module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 5px;
+      border-bottom: 1px dotted #ccc;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
     }
     .cost-badge {
+      font-weight: bold;
+      background: #eee;
+      border: 1px solid #ccc;
+      padding: 2px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .red-market .cost-badge { background: #c41e06; color: #fff; border-color: #8a1504; }
+    .mod-badge {
+      font-size: 9px;
+      color: #c41e06;
+      border: 1px solid #c41e06;
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-weight: bold;
       background: #fff;
+      white-space: nowrap;
+    }
+    .xp-btn {
+      background: linear-gradient(to bottom, #f2f2f2, #ebebeb);
+      border: 1px solid #707070;
+      border-radius: 3px;
+      padding: 4px 12px;
+      font-family: Tahoma;
+      font-size: 11px;
+      cursor: pointer;
       color: #000;
-      font-family: 'Anton', sans-serif;
-      font-size: 1.3rem;
-      width: 35px;
-      height: 35px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
+      font-weight: bold;
     }
-    .red-market .cost-badge {
-      background: #ff1744;
-      color: #fff;
-    }
-    .watermark {
-      position: absolute;
-      right: -10px;
-      bottom: -15px;
-      font-family: 'Anton', sans-serif;
-      font-size: 4rem;
-      color: rgba(255,255,255,0.03);
-      z-index: 0;
-      pointer-events: none;
-    }
-    .btn-comprar:hover {
-      background: #fff !important;
-      color: #000 !important;
-    }
-    .red-market .btn-comprar:hover {
-      background: #ff1744 !important;
-      color: #fff !important;
-    }
+    .xp-btn:hover { background: #e5f1fb; border-color: #0078d7; }
+    .xp-btn:disabled { color: #888; cursor: not-allowed; }
   `;
   container.appendChild(style);
 
   let html = `
-    <div class="container mt-4" style="max-width: 1100px;">
-      <button id="btn-volver" class="btn btn-sm mb-4 text-white" style="font-family: 'Space Mono', monospace; border: 1px solid #555;">${t('expansion.btn_volver')}</button>
-      
-      <!-- HEADER ESTILO MANUAL -->
-      <div class="d-flex justify-content-between align-items-end mb-3" style="border-bottom: 4px solid #fff; padding-bottom: 10px;">
-        <h1 style="font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 3px; margin: 0; line-height: 0.9;">${t('expansion.titulo')}</h1>
-        <div style="font-family: 'Space Mono', monospace; font-size: 0.8rem; text-align: right; max-width: 350px; color: #aaa;">
-          ${t('expansion.desc')}
-        </div>
-      </div>
+    <div style="border-bottom: 2px solid #0055e5; padding-bottom: 5px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <h2 style="margin: 0; font-size: 20px; color: #000; font-weight: bold;">${t('expansion.titulo') || 'GESTOR DE KITS'}</h2>
+      <span style="font-size: 10px; color: #666; font-weight: bold;">SYS.KITS.MGR</span>
+    </div>
 
-      <!-- HUD DEL PERSONAJE ACTIVO -->
-      <div class="character-hud d-flex justify-content-between align-items-center mb-4 p-3" style="background: rgba(0,0,0,0.6); border: 1px solid #555; border-left: 4px solid #ec407a;">
+    <div class="xp-sys-notice">
+      <div>
+        <span style="font-size: 11px; color: #666;">${t('expansion.agente_activo') || 'Agente:'}</span>
+        <strong style="font-size: 13px; color: #0055e5; margin-left: 5px;">${nombrePersonaje}</strong>
+      </div>
+      <div style="display: flex; gap: 20px; font-size: 12px; font-weight: bold;">
         <div>
-          <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.agente_activo')}</span>
-          <strong style="font-family: 'Anton'; font-size: 1.3rem; color: #fff; margin-left: 10px; letter-spacing: 1px;">${nombrePersonaje}</strong>
+          <span style="color: #666;">SCRIP:</span> 
+          <span id="display-scrip" style="color: #008000; margin-left: 5px;">${scripActual}</span>
         </div>
-        <div class="d-flex gap-4">
-          <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.scrip')}</span> 
-            <strong id="display-scrip" style="color: #00e676; font-size: 1.4rem; margin-left: 5px;">${scripActual}</strong>
-          </div>
-          <div>
-            <span style="font-family: 'Space Mono'; color: #aaa; font-size: 0.85rem;">${t('expansion.kp')}</span> 
-            <strong style="color: #4fc3f7; font-size: 1.4rem; margin-left: 5px;">${kpActual}</strong>
-          </div>
+        <div>
+          <span style="color: #666;">KP:</span> 
+          <span style="color: #0055e5; margin-left: 5px;">${kpActual}</span>
         </div>
       </div>
-      
-      <div class="row g-4 position-relative z-1">
+    </div>
+    
+    <div class="row g-3">
   `;
 
-  // Renderizado dinámico exclusivo de los Kits Vanilla
   for (const key in expansionKits) {
     const kit = expansionKits[key];
     const isRedMarket = key.startsWith("NA_");
-    const cardClass = isRedMarket ? "expansion-card red-market" : "expansion-card";
-    const titleColor = isRedMarket ? "#ff1744" : "#fff";
-    const watermarkText = isRedMarket ? "LEBA" : "CASTLE";
+    const cardClass = isRedMarket ? "xp-module-card red-market" : "xp-module-card";
+    const titleColor = isRedMarket ? "#c41e06" : "#0055e5";
     
     const tagsHtml = kit.tags && kit.tags.length > 0 
-      ? `<div style="font-style: italic; color: #888; font-family: 'Space Mono', monospace; font-size: 0.75rem; margin-bottom: 8px;">${kit.tags.join(', ')}</div>` 
-      : '<div style="margin-bottom: 8px;"></div>';
+      ? `<div style="font-style: italic; color: #666; font-size: 9px; margin-bottom: 5px;">[${kit.tags.join(', ')}]</div>` 
+      : '<div style="margin-bottom: 5px;"></div>';
       
-    const codeHtml = kit.codigo !== "N/A" ? `<span style="color:#888;">${kit.codigo},</span> ` : "";
+    const codeHtml = kit.codigo !== "N/A" ? `<span style="color:#888; font-size:10px;">${kit.codigo}</span> ` : "";
     const isDisabled = !pjActivo ? "disabled" : ""; 
+    const modBadgeHtml = kit.modOrigen ? `<span class="mod-badge">${kit.modOrigen}</span>` : '';
 
     html += `
       <div class="col-md-6">
-        <div class="${cardClass} p-3 h-100">
-          <div class="watermark">${watermarkText}</div>
-          <div class="position-relative z-1 d-flex flex-column h-100">
-            <div class="d-flex justify-content-between align-items-start mb-1">
-              <h4 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1px; color: ${titleColor}; margin:0;">
+        <div class="${cardClass}">
+          <div class="xp-module-header">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+              <h4 style="font-size: 13px; font-weight: bold; color: ${titleColor}; margin:0;">
                 ${codeHtml}${kit.titulo}
               </h4>
-              <div class="cost-badge shadow-sm" title="Costo en SCRIP">
-                ${kit.costo}
-              </div>
+              ${modBadgeHtml}
             </div>
-            ${tagsHtml}
-            <p style="font-family: 'Space Mono', monospace; font-size: 0.85rem; color: #ccc; line-height: 1.5; margin-bottom: 15px; flex-grow: 1;">
-              ${kit.descripcion}
-            </p>
-            <button class="btn btn-sm btn-comprar w-100 fw-bold mt-auto" data-id="${key}" ${isDisabled} style="background: transparent; color: ${titleColor}; border: 1px solid ${titleColor}; font-family: 'Space Mono', monospace;">
-              ${t('expansion.btn_adquirir')}
-            </button>
+            <div class="cost-badge" title="Costo en SCRIP">
+              ${kit.costo} SCRIP
+            </div>
           </div>
+          ${tagsHtml}
+          <p style="font-size: 11px; color: #333; line-height: 1.4; margin-bottom: 10px; flex-grow: 1;">
+            ${kit.descripcion}
+          </p>
+          <button class="xp-btn btn-comprar mt-auto w-100" data-id="${key}" ${isDisabled}>
+            ${t('expansion.btn_adquirir') || 'Adquirir Kit'}
+          </button>
         </div>
       </div>
     `;
   }
 
-  html += `
-      </div>
-    </div>
-  `;
-
+  html += `</div>`;
   container.innerHTML += html;
 
-  // --- EVENTOS ---
-
-  // Botón volver
-  container.querySelector('#btn-volver').addEventListener('click', () => navegar('menu'));
-
-  // Lógica de compra e inserción al inventario
   const botonesComprar = container.querySelectorAll('.btn-comprar');
-  
   botonesComprar.forEach(btn => {
     btn.addEventListener('click', (e) => {
       if (!state.personajeData) {
         mostrarAlerta(t('expansion.alerta_error_titulo'), t('expansion.alerta_error_pj'), "error");
         return;
       }
-
       const itemId = e.currentTarget.getAttribute('data-id');
-      const item = expansionKits[itemId]; // Eliminada la referencia a Queenbee
+      const item = expansionKits[itemId]; 
+      if (!item) return;
       
-      if (!item) {
-        mostrarAlerta(t('expansion.alerta_error_titulo'), t('expansion.alerta_error_item'), "error");
-        return;
-      }
       let currentScrip = parseInt(state.personajeData.equipo.scrip) || 0;
-
       if (currentScrip < item.costo) {
-        mostrarAlerta(
-          t('expansion.alerta_fondos_titulo'), 
-          `${t('expansion.alerta_fondos_msg1')}${item.costo}${t('expansion.alerta_fondos_msg2')}${currentScrip}.`, 
-          "error"
-        );
+        mostrarAlerta(t('expansion.alerta_fondos_titulo'), `${t('expansion.alerta_fondos_msg1')}${item.costo}${t('expansion.alerta_fondos_msg2')}${currentScrip}.`, "error");
         return;
       }
 
-      // 1. Restar fondos
       state.personajeData.equipo.scrip = currentScrip - item.costo;
-      
-      // 2. Agregar al inventario de texto (Añade salto de línea si ya hay texto)
       let inventarioActual = state.personajeData.equipo.inventario || "";
       const prefijo = item.codigo !== "N/A" ? `[${item.codigo}] ` : "";
       const nuevoItem = `- ${prefijo}${item.titulo}`;
       
-      state.personajeData.equipo.inventario = inventarioActual.trim() === "" 
-        ? nuevoItem 
-        : inventarioActual + "\n" + nuevoItem;
+      state.personajeData.equipo.inventario = inventarioActual.trim() === "" ? nuevoItem : inventarioActual + "\n" + nuevoItem;
 
-      // 3. Guardar en Base de Datos vía Python
       if (window.pywebview) {
         window.pywebview.api.guardar_personaje(state.personajeData).then(respuesta => {
           if (respuesta.status === 'success') {
-            // Actualizar memoria interna
             setPersonajeActivo(state.personajeActivoId, state.personajeData);
-            
-            // Actualizar Interfaz (HUD)
             container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
-            
-            mostrarAlerta(
-              t('expansion.alerta_compra_titulo'), 
-              `${item.titulo}${t('expansion.alerta_compra_msg1')}${item.costo} SCRIP.`
-            );
+            mostrarAlerta(t('expansion.alerta_compra_titulo'), `${item.titulo}${t('expansion.alerta_compra_msg1')}${item.costo} SCRIP.`);
           } else {
             mostrarAlerta(t('expansion.alerta_error_sync'), t('expansion.alerta_error_db'), "error");
           }
         });
       } else {
-        // Fallback si estás probando en navegador normal
         setPersonajeActivo(state.personajeActivoId, state.personajeData);
         container.querySelector('#display-scrip').textContent = state.personajeData.equipo.scrip;
-        mostrarAlerta(
-          t('expansion.alerta_compra_web'), 
-          `${item.titulo}${t('expansion.alerta_compra_web_msg')}`
-        );
+        mostrarAlerta(t('expansion.alerta_compra_web'), `${item.titulo}${t('expansion.alerta_compra_web_msg')}`);
       }
     });
   });

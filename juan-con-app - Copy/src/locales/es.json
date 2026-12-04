@@ -15,10 +15,6 @@
     "btn_exportar": "[ EXPORTAR ]",
     "btn_eliminar": "[ ELIMINAR ]"
   },
-  "global": {
-    "btn_quejas": "QUEJAS",
-    "texto_intro": "[ HAZ CLIC PARA ESTABLECER CONEXIÓN ]"
-  },
   "cursed": {
     "btn_volver": "[ REGRESAR ]",
     "titulo": "CURSED ITEM",
@@ -119,5 +115,45 @@
     "enhancement_set": "ENHANCEMENT SET",
     "costo": "COST:",
     "req": "REQ:"
+  },
+  "os": {
+    "icon_dossier": "Dossier",
+    "icon_database": "Base de Datos",
+    "icon_expansions": "Expansiones",
+    "icon_supply": "Suministros",
+    "icon_mods": "Permisos",
+    "start_btn": "inicio",
+    "admin": "Administrador",
+    "menu_mods": "📦 Gestor de Mods",
+    "menu_config": "⚙️ Panel de Control",
+    "menu_fullscreen": "🖥️ Pantalla Completa",
+    "menu_shutdown": "🔴 Apagar Sistema",
+    "win_dossier": "Dossier de Personaje",
+    "win_database": "Base de Datos CAIN",
+    "win_kits": "Gestor de KITS",
+    "win_supply": "Red de Suministros",
+    "win_config": "Panel de Control",
+    "win_mods": "Permisos del Sistema"
+  },
+  "mods": {
+    "titulo": "PERMISOS DE CONTENIDO",
+    "advertencia_titulo": "ADVERTENCIA DE SEGURIDAD:",
+    "advertencia_desc": "Conceder permisos a paquetes de expansión de terceros alterará la base de datos de CAIN. Revise las credenciales del autor antes de habilitar.",
+    "vacio": "No se han detectado paquetes de expansión en el directorio local.",
+    "autor": "Autor:",
+    "ver_pagina": "Ver documentación externa",
+    "permitir": "PERMITIR",
+    "reinicio_req": "* Requiere reiniciar el sistema",
+    "btn_aplicar": "Aplicar Permisos y Reiniciar"
+  },
+  "config": {
+    "lang_title": "Opciones de Idioma",
+    "lang_desc": "PREFERENCIA DE IDIOMA:",
+    "access_title": "Accesibilidad Visual",
+    "access_desc": "Ajustes solicitados por la comunidad para reducir la fatiga visual.",
+    "access_crt": "Desactivar líneas de monitor viejo (Filtro CRT)",
+    "update_title": "Actualización del Sistema",
+    "update_desc": "Instalar paquetes de datos locales (.zip).",
+    "btn_patch": "[ INSTALAR PARCHE ]"
   }
 }

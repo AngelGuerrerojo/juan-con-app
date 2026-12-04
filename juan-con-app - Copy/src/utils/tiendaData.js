@@ -1,9 +1,10 @@
 // src/utils/tiendaData.js
 import { obtenerIdiomaActual } from './i18n.js';
+import { compilarDatos } from './modLoader.js';
 
 const l = obtenerIdiomaActual();
 
-export const tiendaItems = {
+let internalTiendaItems = {
   "COMFORT": {
     nombre: l === 'es' ? "CONFORT / CARRERA" : "COMFORT / CAREER",
     descripcion: l === 'es' ? "Asignaciones personales conforme a la doctrina CASTLE c9880." : "Personal allowances pursuant to CASTLE doctrine c9880.",
@@ -238,3 +239,12 @@ export const tiendaItems = {
     }
   }
 };
+
+const modsActivos = JSON.parse(localStorage.getItem('juancon_expansiones') || '[]');
+
+if (modsActivos.length > 0) {
+  const dbCompilada = compilarDatos({ tiendaItems: internalTiendaItems }, modsActivos);
+  internalTiendaItems = dbCompilada.tiendaItems;
+}
+
+export const tiendaItems = internalTiendaItems;

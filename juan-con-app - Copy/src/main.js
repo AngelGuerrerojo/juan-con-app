@@ -1,4 +1,11 @@
 // src/main.js
+
+// --- 0. PREFERENCIAS DE ARRANQUE INSTANTÁNEO ---
+// Se ejecuta síncronamente antes de pintar la pantalla para evitar "parpadeos"
+if (localStorage.getItem('juancon_disable_crt') === 'true') {
+  document.body.classList.add('no-crt');
+}
+
 import './style.css'
 import { renderBoot } from './views/boot.js';
 import { renderMenu } from './views/menu.js';
@@ -9,16 +16,22 @@ import { renderExpansion } from './views/expansion.js';
 import { initRandomEasterEgg, cleanupRandomEasterEgg } from './easterEgg.js';
 
 // --- 1. IMPORTAR EL TRADUCTOR ---
-import { t } from './utils/i18n.js';
+import { t, cambiarIdioma } from './utils/i18n.js';
 
 const app = document.getElementById('app');
 
 export function navegar(vista) {
   app.innerHTML = ''; 
+  
+  // PRESERVAR EL FILTRO CRT AL LIMPIAR LAS CLASES DEL BODY
+  const crtApagado = document.body.classList.contains('no-crt');
   document.body.className = ''; 
+  if (crtApagado) {
+    document.body.classList.add('no-crt');
+  }
 
   switch(vista) {
-    case 'boot': // <--- CASO AÑADIDO PARA EL HACKEO
+    case 'boot':
       document.body.style.backgroundColor = "#050505";
       app.appendChild(renderBoot());
       break;
@@ -49,25 +62,25 @@ export function navegar(vista) {
       break;
 
     default:
-      navegar('boot'); // Si hay error, vuelve a arrancar
+      navegar('boot'); 
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Traducir botón de quejas
-  const spanQuejas = document.querySelector('.quejas-widget span'); 
-  if (spanQuejas) {
-    spanQuejas.textContent = t('global.btn_quejas');
-  }
+  // NOTA: NO llames a cambiarIdioma() aquí porque contiene window.location.reload()
+  // y causa un bucle infinito de recargas. i18n.js ya lee 'juancon_idioma' al iniciar.
+  const idiomaGuardado = localStorage.getItem('juancon_idioma') || 'es';
 
-  // 2. Traducir texto del intro (Usando el ID real)
+  // Si aún conservas #click-mensaje en index.html:
   const txtIntro = document.getElementById('click-mensaje');
   if (txtIntro) {
-    txtIntro.textContent = t('global.texto_intro');
+    txtIntro.textContent = idiomaGuardado === 'en'
+      ? '[ CLICK TO ESTABLISH CONNECTION ]'
+      : '[ HAZ CLIC PARA ESTABLECER CONEXIÓN ]';
   }
 
   // --- ARRANCA LA MAGIA ---
-  navegar('boot'); 
+  navegar('boot');
   initRandomEasterEgg();
 });
 
